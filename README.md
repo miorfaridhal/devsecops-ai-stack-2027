@@ -1,5 +1,7 @@
 # DevSecOps for the AI era: a 2027 stack
 
+**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipeline](pipeline/devsecops-ai-2027.yml)**
+
 AI now writes, reviews and fixes a large share of our code, and attackers use it too. This repo is my proposal for a DevSecOps stack that holds up in 2027. It has seven security layers, the tools I'd pick for each, a named owner and a pass/fail check for every control, and the attacks each layer is there to stop. It's vendor-neutral, and every layer has an open-source option, so a small team can run all of it.
 
 **See it live:** <https://miorfaridhal.github.io/devsecops-ai-stack-2027/>
