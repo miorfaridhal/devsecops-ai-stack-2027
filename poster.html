@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DevSecOps for the AI era · poster</title>
+<meta name="claude:search" content="A 1080 by 1350 LinkedIn poster and video: DevSecOps for the AI era, a 2027 stack. A light 3D tower of seven security layers, each with its own controls. The poster lists each layer's job and top tools, plus six places to start in 2027. The video tours every layer's controls, then shows fifteen attack paths being stopped at the right layer.">
+<meta name="viewport" content="width=1080">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#0d1b2e;--soft:#4a5d75;--mute:#7b8ca3;--line:#dbe4ef;--blue:#2463eb;--acc:#ff6a13;--red:#e2384a;--ok:#0f9d6e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#f5f8fc}
+body{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+#p{position:relative;width:1080px;height:1350px;overflow:hidden;
+  background:
+    radial-gradient(900px 620px at 100% 0%,#d9e9ff 0,#d9e9ff00 70%),
+    radial-gradient(700px 520px at 0% 100%,#ffe6d3 0,#ffe6d300 70%),
+    radial-gradient(600px 500px at 30% 45%,#ffffff 0,#ffffff00 70%),
+    #f3f7fc}
+#p::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#9fb3cc55 1px,transparent 1.2px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#0000 38%,#0000 62%,#000 100%);mask-image:linear-gradient(180deg,#000 0,#0000 38%,#0000 62%,#000 100%)}
+canvas{position:absolute;inset:0;width:1080px;height:1350px;display:block}
+#ov{position:absolute;inset:0;width:1080px;height:1350px;pointer-events:none;overflow:visible}
+header{position:absolute;left:56px;right:56px;top:44px}
+.kick{display:inline-flex;align-items:center;gap:10px;font:600 17px Inter,sans-serif;color:var(--blue);margin:0 0 16px;padding:7px 14px 7px 10px;border-radius:99px;background:#fff;box-shadow:0 4px 18px #2463eb1f;border:1px solid #e3ecf8}
+.kick i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px #e2384a22}
+h1{font:800 76px/.98 Outfit,sans-serif;margin:0;letter-spacing:-2px}
+h1 em{font-style:normal;background:linear-gradient(95deg,#ff6a13 0,#f0386b 45%,#2463eb 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font:400 22px/1.38 Inter,sans-serif;color:var(--soft);margin:14px 0 0;max-width:940px}
+.stats{display:flex;gap:8px;margin-top:14px}
+.stats span{font:600 16px/1 Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid #e3ecf8;border-radius:99px;padding:8px 13px;box-shadow:0 4px 12px #1b33500d}
+.stats b{font:800 17px Outfit;color:var(--c)}
+.sub b{color:var(--ink);font-weight:600}
+.glass{background:#ffffffc7;border:1px solid #fff;box-shadow:0 1px 0 #fff inset,0 12px 34px #1b33501a,0 2px 6px #1b33500d;border-radius:16px}
+/* right column: layer rows */
+#rows{position:absolute;left:600px;right:40px;top:316px;height:648px;display:flex;flex-direction:column;justify-content:space-between}
+.row{position:relative;padding:10px 14px 10px 18px;border-radius:14px;overflow:hidden}
+.row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.row h3{margin:0 0 5px;font:700 21px/1 Outfit,sans-serif;display:flex;align-items:center;gap:8px}
+.row h3 .n{font:700 13px/1 Inter,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);padding:4px 6px;border-radius:6px}
+.row h3 .g{margin-left:auto;font:600 14px/1 Inter,sans-serif;color:var(--ok);display:flex;align-items:center;gap:5px}
+.row h3 .g svg{width:15px;height:15px}
+.row .goal{font:500 15.5px/1.3 Inter,sans-serif;color:var(--soft);margin:0 0 3px}
+.row .tools{font:600 15px/1.3 Inter,sans-serif;color:color-mix(in srgb,var(--c) 55%,#0d1b2e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{font:500 12.5px/1 Inter,sans-serif;padding:5px 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 10%,#fff);border:1px solid color-mix(in srgb,var(--c) 28%,#fff);color:#1d2e45}
+/* video: focused layer card */
+#cards{position:absolute;left:600px;right:40px;top:316px;height:648px}
+.card{position:absolute;inset:0 0 auto 0;padding:20px 22px 18px;opacity:0}
+.card .top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.card .top .n{font:700 13px/1 Inter,sans-serif;color:#fff;background:var(--c);padding:5px 8px;border-radius:7px}
+.card .top .t{font:600 14px Inter,sans-serif;color:var(--mute)}
+.card h2{font:800 31px/1.05 Outfit,sans-serif;margin:0 0 14px;color:var(--ink)}
+.card ol{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.card li{display:grid;grid-template-columns:30px 1fr;gap:0 10px;padding:9px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,#fff);border:1px solid color-mix(in srgb,var(--c) 20%,#fff)}
+.card li .sh{grid-row:span 3;width:30px;height:30px;border-radius:9px;background:var(--c);display:grid;place-items:center}
+.card li .sh svg{width:17px;height:17px}
+.card li b{font:700 16.5px/1.2 Outfit,sans-serif}
+.card li .gate{font:600 13.5px/1.3 Inter,sans-serif;color:var(--ok)}
+.card li .tl{font:500 12.5px/1.3 Inter,sans-serif;color:var(--mute)}
+.card .blk{margin-top:12px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff4f4;border:1px solid #f7c9cf;font:600 14px/1.3 Inter,sans-serif;color:#8a1f2b}
+.card .blk .x{flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 14px Inter}
+.card .blk em{font-style:normal;color:var(--ok)}
+/* attack feed */
+#feed{position:absolute;left:600px;right:40px;top:316px;padding:18px 20px;opacity:0}
+#feed h2,#bfeed h2{font:800 25px/1 Outfit,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+#feed h2 i,#bfeed h2 i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px #e2384a26}
+.fsub{font:500 14px Inter,sans-serif;color:var(--mute);margin:0 0 12px}
+.fl{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.fl li{padding:8px 11px;border-radius:11px;background:#fff;border:1px solid var(--line);font:500 13.5px/1.35 Inter,sans-serif;color:var(--soft)}
+.fl li .m{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:600;font-size:15px}
+.fl li .m::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.fl li .m small{font:500 12px Inter;color:var(--mute);margin-left:auto}
+.fl li .lay{font-weight:600;color:var(--c)}
+.fl li .ok{color:var(--ok);font-weight:600}
+/* attack labels near the tower */
+.atk{position:absolute;left:0;top:0;white-space:nowrap;font:600 14px/1 Inter,sans-serif;padding:6px 9px 6px 8px;border-radius:99px;display:flex;align-items:center;gap:6px;
+  background:#fff;color:#8a1f2b;border:1px solid #f3b9c1;box-shadow:0 6px 16px #e2384a26;opacity:0;will-change:transform}
+.atk::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
+.atk.b{color:#0b6b4c;border-color:#b6e4d2;box-shadow:0 6px 16px #0f9d6e26}
+.atk.b::before{content:"✓";width:auto;height:auto;background:none;color:var(--ok);font-weight:800}
+.stage{position:absolute;font:600 15px Inter,sans-serif;transform:translate(-50%,0);white-space:nowrap;color:#1b3350;padding:2px 7px;border-radius:6px;background:#ffffffb0}
+.note{position:absolute;margin:0;display:flex;align-items:center;gap:8px;font:600 14px/1.2 Inter,sans-serif;color:#9a3a00;padding:7px 11px;border-radius:99px;background:#fff;border:1px solid #ffd2b3;box-shadow:0 6px 16px #ff6a1326;white-space:nowrap}
+.note b{color:var(--acc);font:800 15px Outfit,sans-serif}
+/* poster bottom: where to start (one list for everyone) */
+#aud{position:absolute;left:56px;right:56px;top:984px;padding:18px 22px 16px;overflow:hidden}
+#aud::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#2463eb,#7c4dff,#ff6a13)}
+#aud h2{font:800 25px/1 Outfit,sans-serif;margin:0 0 14px;display:flex;align-items:baseline;gap:12px}
+#aud h2 span{font:500 16px/1 Inter,sans-serif;color:var(--soft)}
+#aud ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
+#aud li{display:grid;grid-template-columns:34px 1fr;gap:0 10px;align-items:start;align-content:start}
+#aud li i{grid-row:span 2;font:800 15px/1 Outfit,sans-serif;font-style:normal;color:#fff;background:var(--c);border-radius:9px;height:34px;display:flex;align-items:center;justify-content:center}
+#aud li b{font:700 17px/1.2 Inter,sans-serif;color:var(--ink)}
+#aud li span{font:500 15px/1.3 Inter,sans-serif;color:#33465e;margin-top:3px}
+/* video captions */
+#cap{position:absolute;left:56px;right:56px;top:1010px;height:240px}
+#cap>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0}
+#cap b{font:800 44px/1.08 Outfit,sans-serif;letter-spacing:-.5px}
+#cap b em{font-style:normal;color:var(--acc)}
+#cap span{font:500 22px/1.35 Inter,sans-serif;color:var(--soft);margin-top:12px}
+.prog{display:flex;gap:6px;margin-top:18px}
+.prog i{flex:1;height:7px;border-radius:9px;background:#dbe4ef;overflow:hidden;position:relative}
+.prog i u{position:absolute;inset:0;background:var(--c);transform-origin:left;transform:scaleX(0)}
+footer{position:absolute;left:0;right:0;bottom:0;height:70px;background:#0d1b2e;color:#c9d6e6;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 56px;font:500 16px Inter,sans-serif;white-space:nowrap}
+footer b{font:700 18px Outfit,sans-serif;color:#fff}
+footer .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:10px}
+.video #aud,.poster #cap,.poster #cards,.poster #feed{display:none}
+</style>
+</head>
+<body>
+<div id="p">
+  <canvas id="c" width="1080" height="1350"></canvas>
+  <svg id="ov" viewBox="0 0 1080 1350" aria-hidden="true"></svg>
+  <div id="stages"></div>
+  <header id="hd">
+    <p class="kick"><i></i>DevSecOps · planning for 2027</p>
+    <h1>DevSecOps for the <em>AI era</em></h1>
+    <p class="sub">AI now writes, reviews and fixes a lot of our code. This is the stack I'd run in 2027: seven layers, the best tools for each, and the attacks each layer stops.</p>
+    <p class="stats"><span style="--c:#2463eb"><b id="nTools">64</b> tools scored</span><span style="--c:#0b8a60"><b>31</b> controls, each with an owner</span><span style="--c:#e2384a"><b>15</b> attack paths mapped</span></p>
+  </header>
+  <div id="rows"></div>
+  <div id="cards"></div>
+  <section id="feed" class="glass"><h2><i></i>Attacks, and where they stop</h2><p class="fsub">Mapped to MITRE ATT&amp;CK, ATLAS and OWASP</p><ol class="fl" id="fl"></ol></section>
+  <p class="note" id="note"><b>AI</b> helps in every layer</p>
+  <div id="atks"></div>
+  <section id="aud" class="glass"><h2>Where I'd start in 2027<span>Six steps, in the order I would take them</span></h2><ol id="start"></ol></section>
+  <section id="cap" aria-live="polite">
+    <div data-ph="build"><b>Seven layers, from governance to runtime</b><span>Each one has a clear job and its own set of tools</span></div>
+    <div data-ph="guard"><b>Each layer gets its own <em>controls</em></b><span>31 in total, each with an owner and a pass/fail check</span></div>
+    <div data-ph="tour"><b id="tourT">Layer by layer</b><span id="tourS">What runs here, what it checks, and one attack it stops</span><div class="prog" id="prog"></div></div>
+    <div data-ph="map"><b>Then the <em>attacks</em> arrive</b><span>15 real attack paths, each stopped at the layer built for it</span></div>
+    <div data-ph="end"><b>The full breakdown is free on GitHub</b><span>Scores, controls and a sample pipeline · link in the comments</span></div>
+  </section>
+  <div id="fx" style="position:absolute;inset:0;background:#f3f7fc;opacity:0;pointer-events:none"></div>
+  <footer><span><span class="dot"></span>Full breakdown and sample pipeline: <b>github.com/miorfaridhal/devsecops-ai-stack-2027</b></span><span>My assessment · Dec 2026</span></footer>
+</div>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
+<script src="data/stack.js"></script>
+<script type="module">
+import { createScene, TL } from "./assets/scene3d.js";
+const S = window.STACK, q = new URLSearchParams(location.search);
+document.getElementById("nTools").textContent = S.CATEGORIES.reduce((n, c) => n + c.c.length, 0);
+{ const C = ["#2463eb","#7c4dff","#0b8a60","#d97706","#e2384a","#0d1b2e"];
+  document.getElementById("start").innerHTML = S.START.map((x,i)=>`<li style="--c:${C[i]}"><i>${String(i+1).padStart(2,"0")}</i><b>${x.t}</b><span>${x.short}</span></li>`).join(""); }
+const mode = q.get("mode") || "poster";            // poster | video
+const dpr = +(q.get("dpr") || 1);
+document.getElementById("p").className = mode;
+const $ = id => document.getElementById(id);
+const SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
+const SHIELD_W = SHIELD.replace('currentColor', '#fff');
+const order = [...S.LAYERS].reverse();
+const comps = id => S.COMPONENTS[id] || [];
+const atkOf = id => S.ATTACKS.filter(a => a.layer === id);
+// as many tools as fit on one line of the layer row (about 46 characters)
+const fit = list => list.reduce((acc, t) => (acc.join(" · ").length + t.length + 3 <= 46 ? [...acc, t] : acc), []).join(" · ");
+// "Stopped by push protection", but keep product names capitalised
+const by = c => /^(Push|Scoped|Keyless) /.test(c) ? c[0].toLowerCase() + c.slice(1) : c;
+
+$("rows").innerHTML = order.map(l => {
+  const i = S.LAYERS.indexOf(l) + 1;
+  return `<div class="row glass" data-id="${l.id}" style="--c:${l.color}"><h3><span class="n">L${i}</span>${l.name}<span class="g">${SHIELD}${comps(l.id).length} controls</span></h3>` +
+    `<p class="goal">${l.goal}</p><div class="tools">${fit(l.tools)}</div></div>`;
+}).join("");
+
+// video: one card per layer, with its components and the attack it blocks in the tour
+$("cards").innerHTML = S.LAYERS.map((l, j) => {
+  const pool = atkOf(l.id), a = pool[j % pool.length];
+  return `<section class="card glass" data-id="${l.id}" style="--c:${l.color}"><div class="top"><span class="n">Layer ${j + 1} of ${S.LAYERS.length}</span><span class="t">${l.goal}</span></div><h2>${l.name}</h2><ol>` +
+    comps(l.id).map(c => `<li><span class="sh">${SHIELD_W}</span><b>${c.name}</b><span class="gate">${c.short}</span><span class="tl">${c.tools}</span></li>`).join("") +
+    `</ol>${a ? `<div class="blk"><span class="x">!</span><span>Attack: ${a.method} <small>(${a.ref})</small><br><em>Stopped by ${by(a.control)}</em></span></div>` : ""}</section>`;
+}).join("");
+const cardEls = [...document.querySelectorAll(".card")];
+
+const feedItem = a => { const l = S.LAYER_OF[a.layer]; return `<li style="--c:${l.color}"><div class="m">${a.method}<small>${a.ref}</small></div>Stopped at <span class="lay">${l.name}</span> by <span class="ok">${by(a.control)}</span></li>`; };
+$("prog").innerHTML = S.LAYERS.map(l => `<i style="--c:${l.color}"><u></u></i>`).join("");
+const progU = [...document.querySelectorAll("#prog u")];
+
+const stageNames = ["Plan", "Code", "Build", "Test", "Release", "Deploy", "Operate", "Monitor"];
+$("stages").innerHTML = stageNames.map(n => `<span class="stage">${n}</span>`).join("");
+const stageEls = [...document.querySelectorAll(".stage")];
+const rowEls = Object.fromEntries([...document.querySelectorAll(".row")].map(r => [r.dataset.id, r]));
+const capEls = [...document.querySelectorAll("#cap>div")];
+$("atks").innerHTML = Array.from({ length: 18 }, () => `<div class="atk"></div>`).join("");
+const atkEls = [...document.querySelectorAll(".atk")];
+
+const scene = createScene($("c"), { layers: S.LAYERS.map(l => ({ ...l, comps: comps(l.id) })), attacks: S.ATTACKS, width: 1080, height: 1350, dpr,
+  offsetX: 236, offsetY: 70, radius: 44, camY: 24, targetY: 2.9, fov: 24, attackRadius: 6.5 });
+
+const pr = $("p").getBoundingClientRect();
+const NS = "http://www.w3.org/2000/svg";
+const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const rowA = order.map(l => { const r = rowEls[l.id].getBoundingClientRect(); return { id: l.id, x: r.left - pr.left - 4, y: r.top - pr.top + 19 }; });
+const lines = rowA.map(a => {
+  const col = S.LAYER_OF[a.id].color, g = mk("g", {}, $("ov"));
+  const path = mk("path", { fill: "none", stroke: col, "stroke-width": 2, "stroke-linecap": "round" }, g);
+  const d1 = mk("circle", { r: 5, fill: "#fff", stroke: col, "stroke-width": 2.5 }, g), d2 = mk("circle", { r: 4, fill: col }, g);
+  return { a, g, path, d1, d2 };
+});
+// tour leader lines: component tile -> card row
+const compLines = Array.from({ length: 5 }, () => {
+  const g = mk("g", { opacity: 0 }, $("ov"));
+  return { g, path: mk("path", { fill: "none", "stroke-width": 1.8, "stroke-dasharray": "4 5" }, g), d1: mk("circle", { r: 4.5 }, g), d2: mk("circle", { r: 4, fill: "#fff", "stroke-width": 2.2 }, g) };
+});
+const ease = x => 1 - (1 - x) ** 3, seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+const BLOCK_T = 1.05;  // flight time in scene3d
+
+function attackLabels(o) {
+  // one element per attack instance; labels are stacked so they never overlap
+  const used = new Set(), boxes = [];
+  o.attacks.forEach(a => {
+    const e = atkEls[a.id % atkEls.length]; used.add(e);
+    const html = a.blocked ? `Stopped by ${by(a.control)}` : `${a.method}`;
+    if (e._h !== html) { e.innerHTML = html; e._h = html; e.className = "atk" + (a.blocked ? " b" : ""); }
+    const x = a.blocked ? a.x : a.hx, y = a.blocked ? a.y : a.hy, w = e.offsetWidth;
+    let side = a.side;
+    if (side === "r" && x + 14 + w > 600) side = "l";
+    if (side === "l" && x - 14 - w < 16) side = "r";
+    boxes.push({ e, w, x: Math.max(12, Math.min(596 - w, side === "l" ? x - 14 - w : x + 14)), y: y - 13, alpha: a.alpha });
+  });
+  boxes.sort((p, q) => p.y - q.y);
+  boxes.forEach((b, i) => {
+    for (let j = 0; j < i; j++) { const c = boxes[j]; if (c.alpha > 0.05 && b.x < c.x + c.w + 6 && c.x < b.x + b.w + 6 && b.y < c.y + 30) b.y = c.y + 30; }
+    b.e.style.transform = `translate(${b.x}px,${b.y}px)`; b.e.style.opacity = b.alpha;
+  });
+  atkEls.forEach(e => { if (!used.has(e)) e.style.opacity = 0; });
+}
+
+function frame(t) {
+  const o = scene.render(t);
+  const poster = mode === "poster";
+  const hd = poster ? 1 : ease(seg(t, 0.1, 0.9));
+  $("hd").style.opacity = hd; $("hd").style.transform = `translateY(${(1 - hd) * 16}px)`;
+  // tourness: how much the right column shows a layer card instead of the rows / feed
+  const tour = poster ? 0 : Math.max(...o.anchors.map(a => a.open));
+  const mapness = poster ? 0 : seg(t, TL.map[0] - 0.1, TL.map[0] + 0.5);
+  lines.forEach(L => {
+    const p = o.anchors.find(x => x.id === L.a.id);
+    const shown = poster ? 1 : p.shown, vis = shown * (1 - tour) * (1 - mapness);
+    const mx = L.a.x - 50;
+    L.path.setAttribute("d", `M${p.x + 6},${p.y} C${mx},${p.y} ${mx},${L.a.y} ${L.a.x},${L.a.y}`);
+    L.path.setAttribute("stroke-dasharray", "700"); L.path.setAttribute("stroke-dashoffset", 700 * (1 - shown));
+    L.g.setAttribute("opacity", Math.min(1, vis * 1.5));
+    L.d1.setAttribute("cx", p.x + 6); L.d1.setAttribute("cy", p.y);
+    L.d2.setAttribute("cx", L.a.x); L.d2.setAttribute("cy", L.a.y);
+    const r = rowEls[L.a.id], rs = poster ? 1 : ease(seg(shown, 0.4, 1)) * (1 - tour) * (1 - mapness);
+    r.style.opacity = rs; r.style.transform = `translateX(${(1 - Math.min(1, rs + tour + mapness)) * 30}px)`;
+    r.style.boxShadow = p.flash > 0.05 ? `0 0 0 ${2 + 2 * p.flash}px ${S.LAYER_OF[L.a.id].color}55, 0 12px 34px #1b33501a` : "";
+  });
+  o.stages.forEach((s, i) => { const e = stageEls[i]; e.style.left = s.x + "px"; e.style.top = (s.y + 12) + "px"; e.style.opacity = s.alpha; });
+  const n = $("note");
+  n.style.left = Math.min(o.crown.x + 18, 590 - n.offsetWidth) + "px"; n.style.top = (o.crown.y - 17) + "px";
+  n.style.opacity = (poster ? 1 : ease(seg(t, TL.ignite[1] - 0.2, TL.ignite[1] + 0.5))) * (1 - 0.85 * tour);
+  attackLabels(o);
+  if (!poster) {
+    cardEls.forEach((c, j) => {
+      const w = o.anchors[j].open;
+      c.style.opacity = w; c.style.transform = `translateX(${(1 - w) * 40}px)`;
+      c.style.visibility = w > 0.01 ? "visible" : "hidden";
+    });
+    // component leader lines for the open layer
+    const fc = o.focus >= 0 ? cardEls[o.focus] : null;
+    compLines.forEach((cl, k) => {
+      const c = o.comps[k], li = fc && fc.querySelectorAll("li")[k];
+      if (!c || !li || o.focusW < 0.05) { cl.g.setAttribute("opacity", 0); return; }
+      const r = li.getBoundingClientRect(), col = S.LAYERS[o.focus].color;
+      const tx = r.left - pr.left - 2, ty = r.top - pr.top + 20, mx = (c.x + tx) / 2 + 30;
+      cl.path.setAttribute("d", `M${c.x},${c.y} C${mx},${c.y} ${mx},${ty} ${tx},${ty}`);
+      cl.path.setAttribute("stroke", col); cl.d1.setAttribute("fill", col); cl.d2.setAttribute("stroke", col);
+      cl.d1.setAttribute("cx", c.x); cl.d1.setAttribute("cy", c.y); cl.d2.setAttribute("cx", tx); cl.d2.setAttribute("cy", ty);
+      cl.g.setAttribute("opacity", ease(o.focusW) * 0.9);
+    });
+    // live feed in the threat-map phase: newest first
+    const blocked = S.ATTACKS.map((a, k) => ({ a, tb: TL.map[0] + 0.2 + k * 0.24 + BLOCK_T })).filter(x => t >= x.tb).slice(-8).reverse();
+    const key = blocked.length;
+    if ($("fl")._k !== key) { $("fl").innerHTML = blocked.map(x => feedItem(x.a)).join(""); $("fl")._k = key; }
+    const fresh = $("fl").firstElementChild;
+    if (fresh) { const age = t - blocked[0].tb; fresh.style.background = `color-mix(in srgb,#e2384a ${Math.round(12 * (1 - seg(age, 0, 0.6)))}%,#fff)`; }
+    $("feed").style.opacity = mapness; $("feed").style.transform = `translateX(${(1 - mapness) * 40}px)`;
+    // captions
+    const win = { build: [0.5, TL.ignite[0]], guard: [TL.ignite[0], TL.tour0], tour: [TL.tour0, TL.map[0]], map: [TL.map[0], TL.map[1]], end: [TL.map[1], 99] };
+    capEls.forEach(c => {
+      const [a, b] = win[c.dataset.ph];
+      const v = ease(seg(t, a, a + 0.45)) * (1 - seg(t, b - 0.3, b));
+      c.style.opacity = v; c.style.transform = `translateY(${(1 - v) * 14}px)`;
+    });
+    const j = Math.max(0, Math.min(S.LAYERS.length - 1, Math.floor((t - TL.tour0) / TL.tourStep)));
+    const L = S.LAYERS[j];
+    $("tourT").innerHTML = `Layer ${j + 1}: <em style="color:${L.color}">${L.name}</em>`;
+    $("tourS").textContent = `${L.goal}. ${comps(L.id).length} controls, each with an owner.`;
+    progU.forEach((u, k) => u.style.transform = `scaleX(${seg(t, TL.tour0 + k * TL.tourStep, TL.tour0 + (k + 1) * TL.tourStep)})`);
+    $("fx").style.opacity = seg(t, TL.end - 0.35, TL.end);
+  }
+  return o;
+}
+window.__render = t => { frame(t); return true; };
+window.__scene = scene; window.__TL = TL; window.__ready = true;
+if (q.has("t")) frame(+q.get("t"));
+else if (mode === "poster") frame(23.2);
+else { const t0 = performance.now(); const loop = now => { frame(((now - t0) / 1000) % TL.end); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
+</body>
+</html>

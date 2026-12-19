@@ -1,0 +1,162 @@
+# Reference GitHub Actions pipeline for the 2027 AI-native DevSecOps stack (open-source picks).
+# Copy to .github/workflows/ and adapt.
+#
+# IMPORTANT: before using, pin EVERY third-party action to a full 40-character commit SHA
+# (e.g. uses: owner/action@<sha> # vX.Y.Z). Tags can be moved: in March 2026 attackers
+# force-pushed most tags of aquasecurity/trivy-action (GHSA-69fq-xp46-6x23).
+# Tools such as Renovate or `pinact` can pin and update SHAs for you.
+# Tags are shown below only so the template stays readable.
+
+name: devsecops-ai-2027
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}          # least privilege by default; each job asks for what it needs
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1. Code: secrets, SAST, dependencies ------------------------------------------------
+  code:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # upload SARIF to code scanning
+    steps:
+      - uses: step-security/harden-runner@v2          # egress monitoring / blocking for the runner
+        with:
+          egress-policy: audit                        # switch to "block" with an allowlist once stable
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Secrets (TruffleHog, verified secrets fail the build)
+        run: |
+          docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:latest \
+            git file:///repo --only-verified --fail
+
+      - name: SAST (Semgrep CE)
+        run: |
+          docker run --rm -v "$PWD:/src" semgrep/semgrep \
+            semgrep scan --config p/default --config p/secrets --sarif --output /src/semgrep.sarif --error || status=$?
+          exit ${status:-0}
+
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+      - name: Dependencies (OSV-Scanner)
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest scan source -r /src
+
+      - name: IaC & Kubernetes policy (Checkov)
+        run: |
+          docker run --rm -v "$PWD:/src" bridgecrew/checkov -d /src --quiet --compact
+
+  # 2. Build, SBOM, sign, attest --------------------------------------------------------
+  build:
+    needs: code
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write          # keyless signing with OIDC, no long-lived keys
+      attestations: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: step-security/harden-runner@v2
+        with: { egress-policy: audit }
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Image scan (Grype; Trivy is equally fine when SHA-pinned)
+        run: |
+          docker run --rm anchore/grype:latest "${IMAGE}@${{ steps.build.outputs.digest }}" --fail-on high
+
+      - name: SBOM (Syft, CycloneDX)
+        run: |
+          docker run --rm anchore/syft:latest "${IMAGE}@${{ steps.build.outputs.digest }}" -o cyclonedx-json > sbom.cdx.json
+
+      - uses: actions/attest-build-provenance@v2     # SLSA build provenance
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - uses: actions/attest-sbom@v2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          sbom-path: sbom.cdx.json
+          push-to-registry: true
+
+  # 3. AI features: LLM / agent red teaming as a release gate --------------------------
+  ai-redteam:
+    needs: code
+    if: hashFiles('promptfooconfig.yaml') != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@v2
+        with: { egress-policy: audit }
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Red team (promptfoo; covers prompt injection, jailbreaks, PII leaks, excessive agency)
+        env:
+          OPENAI_API_KEY: ${{ secrets.LLM_API_KEY }}   # or the provider your app uses
+        run: |
+          npx --yes promptfoo@latest redteam run --config promptfooconfig.yaml
+          npx --yes promptfoo@latest redteam report --output redteam-report.html || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redteam-report
+          path: redteam-report.html
+
+  # 4. Running app: DAST ---------------------------------------------------------------
+  dast:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@v2
+        with: { egress-policy: audit }
+      - name: ZAP baseline against the staging URL
+        run: |
+          docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t "${{ vars.STAGING_URL }}" -I
+
+# Also enable outside this workflow:
+# - Push protection for secrets, branch protection with required reviews (humans own merges of agent PRs)
+# - OpenSSF Scorecard workflow and Dependabot/Renovate with a minimum release age for new packages
+# - A registry proxy or Socket to block malicious and hallucinated packages
+# - Kyverno / OPA Gatekeeper admission policy: only signed images with valid attestations may run
