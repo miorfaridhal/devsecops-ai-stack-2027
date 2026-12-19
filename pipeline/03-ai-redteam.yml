@@ -1,0 +1,60 @@
+# Sample 3: red-team your AI feature before it ships
+#
+# What it does
+#   Generates attacks against your LLM app from your promptfoo config (prompt injection, jailbreaks,
+#   PII leaks, excessive agency and more), runs them, and fails if any test fails.
+#   The HTML and JSON reports are saved as a workflow artifact.
+#
+# How to use
+#   1. Add a promptfooconfig.yaml with a "redteam" section to your repo (npx promptfoo redteam init).
+#   2. Add your model provider's key as a repository secret named LLM_API_KEY.
+#      Rename OPENAI_API_KEY below to the variable your provider expects (for example ANTHROPIC_API_KEY).
+#   3. Copy this file to .github/workflows/ai-redteam.yml.
+#   Pull requests from forks get no secrets, so the job is skipped for them.
+#
+# Every action is pinned to a full commit SHA and promptfoo to an exact version.
+# Pins last checked: December 2026.
+
+name: ai-redteam
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * 1"   # weekly, because models and attacks change even when your code doesn't
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  redteam:
+    if: github.event.pull_request.head.repo.fork != true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Generate and run the red-team tests (fails if any attack succeeds)
+        env:
+          OPENAI_API_KEY: ${{ secrets.LLM_API_KEY }}
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+        run: |
+          npx --yes promptfoo@0.128.0 redteam generate -c promptfooconfig.yaml -o redteam.yaml
+          npx --yes promptfoo@0.128.0 eval -c redteam.yaml -o redteam-results.html -o redteam-results.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: redteam-report
+          path: redteam-results.*
+          if-no-files-found: ignore

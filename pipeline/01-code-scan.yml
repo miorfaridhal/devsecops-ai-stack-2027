@@ -1,0 +1,109 @@
+# Sample 1: code scanning on every pull request
+#
+# What it checks
+#   secrets       leaked keys and passwords in the whole git history (TruffleHog, live secrets only)
+#   sast          insecure code patterns (Semgrep Community Edition)
+#   dependencies  open-source packages with known vulnerabilities (OSV-Scanner)
+#   iac           risky Terraform, Kubernetes, Dockerfile and CloudFormation config (Checkov)
+#
+# How to use
+#   Copy to .github/workflows/code-scan.yml in your repo. Nothing else to set up.
+#   Semgrep and OSV-Scanner findings appear in the Security tab under Code scanning
+#   (free on public repos; private repos need GitHub Code Security, or delete the upload steps).
+#
+# Every action is pinned to a full commit SHA and every image to a version plus digest.
+# Let Renovate or Dependabot propose updates, and review them. Pins last checked: December 2026.
+
+name: code-scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: TruffleHog (fails only on verified, live secrets)
+        run: |
+          docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:3.100.2@sha256:95a65156437eb1a8c5504806f2cea2052a2d0ca08d105a44eae22017fe979332 \
+            git file:///repo --only-verified --fail
+
+  sast:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # upload SARIF to code scanning
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Semgrep (fails on findings)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402 \
+            semgrep scan --config p/default --sarif --output semgrep.sarif --error
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: always() && hashFiles('semgrep.sarif') != ''
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+  dependencies:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: OSV-Scanner (fails on known vulnerabilities; passes if there are no package manifests)
+        run: |
+          code=0
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e \
+            scan source -r --format sarif --output /src/osv.sarif /src || code=$?
+          if [ "$code" -eq 128 ]; then echo "No package manifests found."; exit 0; fi
+          exit "$code"
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: always() && hashFiles('osv.sarif') != ''
+        with:
+          sarif_file: osv.sarif
+          category: osv-scanner
+
+  iac:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Checkov (fails on failed policies)
+        run: |
+          docker run --rm -v "$PWD:/src" bridgecrew/checkov:3.4.15@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc \
+            -d /src --quiet --compact

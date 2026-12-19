@@ -48,9 +48,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: zizmor (this workflow and the sample pipeline)
+      - name: zizmor (this workflow and the sample pipelines)
         run: |
-          pipx run zizmor==1.33.1 --offline .github/workflows/security.yml pipeline/devsecops-ai-2027.yml
+          pipx run zizmor==1.33.1 --offline .github/workflows/security.yml pipeline/*.yml
 
   # 3. OpenSSF Scorecard: the repo's public security score, shown in the Security tab
   scorecard:

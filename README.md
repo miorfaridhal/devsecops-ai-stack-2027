@@ -1,6 +1,6 @@
 # DevSecOps for the AI era: a 2027 stack
 
-**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipeline](pipeline/devsecops-ai-2027.yml)**
+**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipelines](pipeline/)**
 
 AI now writes, reviews and fixes a large share of our code, and attackers use it too. This repo is my proposal for a DevSecOps stack that holds up in 2027. It has seven security layers, the tools I'd pick for each, a named owner and a pass/fail check for every control, and the attacks each layer is there to stop. It's vendor-neutral, and every layer has an open-source option, so a small team can run all of it.
 
@@ -37,7 +37,7 @@ On the site, each step comes with the reason behind it and what it looks like in
 | [AI risks](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#threats) | 14 AI-era risks mapped to OWASP, with the control that handles each |
 | [Roadmap](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#roadmap) | A 2027 plan in four quarters |
 | [Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html) | One-page summary; add `?mode=video` for a 27-second animated version |
-| [Sample pipeline](pipeline/devsecops-ai-2027.yml) | A GitHub Actions workflow using the open-source picks, with every action and image pinned. Copy it into your own project |
+| [Sample pipelines](pipeline/) | Five ready-to-use GitHub Actions workflows (code scan, container build and sign, AI red-team, DAST, repo hardening) built on the open-source picks, with every action and image pinned. Copy the ones you need |
 
 ## The seven layers
 

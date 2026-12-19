@@ -1,0 +1,93 @@
+# Sample 2: build, scan, sign and attest a container image
+#
+# What it does
+#   1. Builds your image from ./Dockerfile and pushes it to GitHub Container Registry (ghcr.io)
+#   2. Scans the pushed image and stops on high or critical vulnerabilities (Grype)
+#   3. Creates a CycloneDX SBOM, the image's parts list (Syft)
+#   4. Signs SLSA build provenance and the SBOM with GitHub's keyless signing (OIDC, no stored keys)
+#
+# How to use
+#   Copy to .github/workflows/container.yml. Needs a Dockerfile at the repo root.
+#   No secrets needed: it uses the built-in GITHUB_TOKEN. Artifact attestations need a public repo,
+#   or GitHub Enterprise Cloud for private repos.
+#   Check a deployed image later with:
+#     gh attestation verify oci://ghcr.io/OWNER/REPO@sha256:DIGEST --owner OWNER
+#
+# Every action is pinned to a full commit SHA and every image to a version plus digest.
+# Pins last checked: December 2026.
+
+name: container
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-sign:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write          # push to ghcr.io
+      id-token: write          # keyless signing with OIDC
+      attestations: write      # store provenance and SBOM attestations
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Image name (registry names must be lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Scan the image (Grype, fails on high or critical)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          docker run --rm anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 \
+            "${IMAGE}@${DIGEST}" --fail-on high
+
+      - name: SBOM (Syft, CycloneDX)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          docker run --rm anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 \
+            "${IMAGE}@${DIGEST}" -o cyclonedx-json > sbom.cdx.json
+
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2.4.0
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          sbom-path: sbom.cdx.json
+          push-to-registry: true
