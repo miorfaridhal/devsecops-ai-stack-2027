@@ -1,11 +1,11 @@
 # Reference GitHub Actions pipeline for the 2027 AI-native DevSecOps stack (open-source picks).
-# Copy to .github/workflows/ and adapt.
+# Copy to .github/workflows/ in your own project and adapt. It does not run in this repo.
 #
-# IMPORTANT: before using, pin EVERY third-party action to a full 40-character commit SHA
-# (e.g. uses: owner/action@<sha> # vX.Y.Z). Tags can be moved: in March 2026 attackers
-# force-pushed most tags of aquasecurity/trivy-action (GHSA-69fq-xp46-6x23).
-# Tools such as Renovate or `pinact` can pin and update SHAs for you.
-# Tags are shown below only so the template stays readable.
+# Pinned on purpose: every action is pinned to a full commit SHA (version in the comment),
+# and every container image to a version tag plus its sha256 digest. Tags can be moved:
+# in March 2026 attackers force-pushed most tags of aquasecurity/trivy-action
+# (GHSA-69fq-xp46-6x23). Let Renovate or Dependabot propose updates, and review them.
+# Pins last checked: December 2026.
 
 name: devsecops-ai-2027
 
@@ -28,27 +28,28 @@ jobs:
       contents: read
       security-events: write   # upload SARIF to code scanning
     steps:
-      - uses: step-security/harden-runner@v2          # egress monitoring / blocking for the runner
+      # egress monitoring / blocking for the runner
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit                        # switch to "block" with an allowlist once stable
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Secrets (TruffleHog, verified secrets fail the build)
         run: |
-          docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:latest \
+          docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:3.100.2@sha256:95a65156437eb1a8c5504806f2cea2052a2d0ca08d105a44eae22017fe979332 \
             git file:///repo --only-verified --fail
 
       - name: SAST (Semgrep CE)
         run: |
-          docker run --rm -v "$PWD:/src" semgrep/semgrep \
+          docker run --rm -v "$PWD:/src" semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402 \
             semgrep scan --config p/default --config p/secrets --sarif --output /src/semgrep.sarif --error || status=$?
           exit ${status:-0}
 
-      - uses: github/codeql-action/upload-sarif@v4
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always()
         with:
           sarif_file: semgrep.sarif
@@ -56,11 +57,11 @@ jobs:
 
       - name: Dependencies (OSV-Scanner)
         run: |
-          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest scan source -r /src
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e scan source -r /src
 
       - name: IaC & Kubernetes policy (Checkov)
         run: |
-          docker run --rm -v "$PWD:/src" bridgecrew/checkov -d /src --quiet --compact
+          docker run --rm -v "$PWD:/src" bridgecrew/checkov:3.4.15@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc -d /src --quiet --compact
 
   # 2. Build, SBOM, sign, attest --------------------------------------------------------
   build:
@@ -75,19 +76,19 @@ jobs:
     env:
       IMAGE: ghcr.io/${{ github.repository }}
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           push: true
           tags: ${{ env.IMAGE }}:${{ github.sha }}
@@ -95,20 +96,25 @@ jobs:
           sbom: true
 
       - name: Image scan (Grype; Trivy is equally fine when SHA-pinned)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          docker run --rm anchore/grype:latest "${IMAGE}@${{ steps.build.outputs.digest }}" --fail-on high
+          docker run --rm anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 "${IMAGE}@${DIGEST}" --fail-on high
 
       - name: SBOM (Syft, CycloneDX)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          docker run --rm anchore/syft:latest "${IMAGE}@${{ steps.build.outputs.digest }}" -o cyclonedx-json > sbom.cdx.json
+          docker run --rm anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 "${IMAGE}@${DIGEST}" -o cyclonedx-json > sbom.cdx.json
 
-      - uses: actions/attest-build-provenance@v2     # SLSA build provenance
+      # SLSA build provenance
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 
-      - uses: actions/attest-sbom@v2
+      - uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2.4.0
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.build.outputs.digest }}
@@ -123,19 +129,19 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - name: Red team (promptfoo; covers prompt injection, jailbreaks, PII leaks, excessive agency)
         env:
           OPENAI_API_KEY: ${{ secrets.LLM_API_KEY }}   # or the provider your app uses
         run: |
-          npx --yes promptfoo@latest redteam run --config promptfooconfig.yaml
-          npx --yes promptfoo@latest redteam report --output redteam-report.html || true
-      - uses: actions/upload-artifact@v4
+          npx --yes promptfoo@0.128.0 redteam run --config promptfooconfig.yaml
+          npx --yes promptfoo@0.128.0 redteam report --output redteam-report.html || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: redteam-report
@@ -148,12 +154,14 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
       - name: ZAP baseline against the staging URL
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
         run: |
-          docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
-            -t "${{ vars.STAGING_URL }}" -I
+          docker run --rm -t ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c zap-baseline.py \
+            -t "${STAGING_URL}" -I
 
 # Also enable outside this workflow:
 # - Push protection for secrets, branch protection with required reviews (humans own merges of agent PRs)

@@ -37,7 +37,7 @@ On the site, each step comes with the reason behind it and what it looks like in
 | [AI risks](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#threats) | 14 AI-era risks mapped to OWASP, with the control that handles each |
 | [Roadmap](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#roadmap) | A 2027 plan in four quarters |
 | [Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html) | One-page summary; add `?mode=video` for a 27-second animated version |
-| [Sample pipeline](pipeline/devsecops-ai-2027.yml) | A GitHub Actions workflow using the open-source picks |
+| [Sample pipeline](pipeline/devsecops-ai-2027.yml) | A GitHub Actions workflow using the open-source picks, with every action and image pinned. Copy it into your own project |
 
 ## The seven layers
 
