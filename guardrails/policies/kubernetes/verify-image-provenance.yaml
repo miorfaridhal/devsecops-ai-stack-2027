@@ -1,0 +1,50 @@
+# Only images built by your own GitHub Actions workflows may run: each image must carry a
+# signed SLSA provenance attestation from GitHub (pipeline/02-container-build-sign.yml makes one
+# and pushes it to the registry). Signing is keyless: the identity is the workflow itself.
+#
+# Edit the image glob and the subjectRegExp for your organisation. Run it in Audit mode first and
+# check the policy reports: verification needs the cluster to reach your registry and Sigstore.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-image-provenance
+  annotations:
+    policies.kyverno.io/title: Verify GitHub build provenance
+    policies.kyverno.io/category: Supply chain
+spec:
+  validationActions: [Audit]
+  webhookConfiguration:
+    timeoutSeconds: 20
+  autogen:
+    podControllers:
+      controllers: [deployments, statefulsets, daemonsets, jobs, cronjobs, replicasets]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchImageReferences:
+    - glob: "ghcr.io/your-org/*"
+  validationConfigurations:
+    required: true
+    verifyDigest: true
+  attestors:
+    - name: github
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subjectRegExp: '^https://github\.com/your-org/[^/]+/\.github/workflows/[^@]+@refs/(heads/main|tags/v.+)$'
+        ctlog:
+          url: https://rekor.sigstore.dev
+  attestations:
+    - name: slsa
+      intoto:
+        type: https://slsa.dev/provenance/v1
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyAttestationSignatures(image, attestations.slsa, [attestors.github])).all(e, e > 0)
+      message: >-
+        This image has no valid SLSA provenance from your GitHub Actions workflows. Build and sign it
+        with pipeline/02-container-build-sign.yml.

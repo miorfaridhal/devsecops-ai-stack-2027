@@ -40,7 +40,7 @@ On the site, each step comes with the reason behind it and what it looks like in
 | [Roadmap](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#roadmap) | A 2027 plan in four quarters |
 | [Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html) | One-page summary; add `?mode=video` for a 27-second animated version |
 | [Sample pipelines](pipeline/) | Five ready-to-use GitHub Actions workflows (code scan, container build and sign, AI red-team, DAST, repo hardening) built on the open-source picks, with every action and image pinned. Copy the ones you need |
-| [Guardrails](guardrails/) | Ready-to-copy guardrails: rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents; pre-commit checks for developers; and a promptfoo red-team config for your LLM app |
+| [Guardrails](guardrails/) | Ready-to-copy guardrails: rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents; pre-commit checks for developers; Kyverno and OPA policies for Kubernetes and Terraform; and a promptfoo red-team config for your LLM app |
 
 ## The seven layers
 

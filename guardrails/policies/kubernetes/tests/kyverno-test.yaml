@@ -1,0 +1,52 @@
+# Run from the repo root:  kyverno test guardrails/policies/kubernetes/tests
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: guardrails-policies
+policies:
+  - ../require-image-digest.yaml
+  - ../restrict-image-registries.yaml
+  - ../harden-pods.yaml
+resources:
+  - resources.yaml
+results:
+  - policy: require-image-digest
+    kind: Pod
+    resources: [good-pod, untrusted-registry-pod, privileged-pod, token-pod]
+    result: pass
+  - policy: require-image-digest
+    kind: Pod
+    resources: [latest-tag-pod]
+    result: fail
+  - policy: restrict-image-registries
+    kind: Pod
+    resources: [good-pod, latest-tag-pod, privileged-pod, token-pod]
+    result: pass
+  - policy: restrict-image-registries
+    kind: Pod
+    resources: [untrusted-registry-pod]
+    result: fail
+  - policy: harden-pods
+    kind: Pod
+    resources: [good-pod, latest-tag-pod, untrusted-registry-pod]
+    result: pass
+  - policy: harden-pods
+    kind: Pod
+    resources: [privileged-pod, token-pod]
+    result: fail
+  - policy: require-image-digest
+    kind: Deployment
+    resources: [good-deploy]
+    result: pass
+  - policy: require-image-digest
+    kind: Deployment
+    resources: [bad-deploy]
+    result: fail
+  - policy: harden-pods
+    kind: Deployment
+    resources: [good-deploy]
+    result: pass
+  - policy: harden-pods
+    kind: Deployment
+    resources: [bad-deploy]
+    result: fail

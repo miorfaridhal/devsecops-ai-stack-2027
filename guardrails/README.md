@@ -6,4 +6,5 @@ Ready-to-copy guardrails for the [2027 stack](https://miorfaridhal.github.io/dev
 |---|---|---|
 | [`ai-agents/`](ai-agents/) | Rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents | Claude Code, Copilot, Cursor, Codex |
 | [`pre-commit/`](pre-commit/) | Secrets, insecure code, risky infrastructure config and unsafe workflows, checked on the developer's machine before each commit | [pre-commit](https://pre-commit.com), alongside [`pipeline/01-code-scan.yml`](../pipeline/01-code-scan.yml) |
+| [`policies/`](policies/) | Kyverno policies for Kubernetes (pinned, signed, hardened workloads) and OPA rules for Terraform plans, each with tests | Kyverno 1.20, Conftest / OPA |
 | [`ai-redteam/`](ai-redteam/) | A promptfoo red-team config covering prompt injection, data leaks, tool misuse and more | [`pipeline/03-ai-redteam.yml`](../pipeline/03-ai-redteam.yml) |

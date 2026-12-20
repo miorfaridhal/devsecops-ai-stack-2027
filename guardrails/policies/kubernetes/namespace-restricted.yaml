@@ -1,0 +1,12 @@
+# Kubernetes' built-in Pod Security Admission: no extra software needed. Label every application
+# namespace like this. "enforce" rejects pods that break the restricted level; "warn" and "audit"
+# show problems before you switch enforce on.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: my-app
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

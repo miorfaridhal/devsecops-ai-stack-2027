@@ -1,0 +1,55 @@
+# Locks down what a container can do if it is compromised: no root, no privilege escalation,
+# no host access, no extra Linux capabilities, a read-only filesystem, and no Kubernetes API
+# token unless the workload needs one. This covers the Pod Security "restricted" level plus
+# two checks it leaves out (read-only filesystem, service account token).
+#
+# A workload that truly needs an exception (for example a monitoring agent that reads the host)
+# should get a Kyverno PolicyException with a named owner and an expiry date, not a weaker policy.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: harden-pods
+  annotations:
+    policies.kyverno.io/title: Harden pods
+    policies.kyverno.io/category: Runtime
+spec:
+  validationActions: [Audit]
+  autogen:
+    podControllers:
+      controllers: [deployments, statefulsets, daemonsets, jobs, cronjobs, replicasets]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  variables:
+    - name: containers
+      expression: >-
+        object.spec.containers
+        + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.containers.all(c, !c.?securityContext.?privileged.orValue(false)
+        && c.?securityContext.?allowPrivilegeEscalation.orValue(true) == false)
+      message: Containers must not be privileged and must set allowPrivilegeEscalation to false.
+    - expression: >-
+        object.spec.?securityContext.?runAsNonRoot.orValue(false)
+        || variables.containers.all(c, c.?securityContext.?runAsNonRoot.orValue(false))
+      message: Set runAsNonRoot to true for the pod or for every container.
+    - expression: >-
+        variables.containers.all(c, c.?securityContext.?capabilities.?drop.orValue([]).exists(d, d == 'ALL')
+        && c.?securityContext.?capabilities.?add.orValue([]).all(a, a == 'NET_BIND_SERVICE'))
+      message: Drop ALL Linux capabilities; only NET_BIND_SERVICE may be added back.
+    - expression: >-
+        !object.spec.?hostNetwork.orValue(false) && !object.spec.?hostPID.orValue(false)
+        && !object.spec.?hostIPC.orValue(false)
+        && object.spec.?volumes.orValue([]).all(v, !has(v.hostPath))
+      message: Pods must not use the host's network, processes, IPC or filesystem (hostPath).
+    - expression: variables.containers.all(c, c.?securityContext.?readOnlyRootFilesystem.orValue(false))
+      message: Set readOnlyRootFilesystem to true; mount an emptyDir for paths that need writing.
+    - expression: object.spec.?automountServiceAccountToken.orValue(true) == false
+      message: >-
+        Set automountServiceAccountToken to false. A stolen token from a compromised pod is a key
+        to the cluster. Grant an exception only to workloads that call the Kubernetes API.

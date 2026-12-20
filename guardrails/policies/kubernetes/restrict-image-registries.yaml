@@ -1,0 +1,33 @@
+# Images may only come from registries you trust. Edit the "allowed" list:
+# your own registry, plus the few public sources you have approved.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-image-registries
+  annotations:
+    policies.kyverno.io/title: Allow images only from approved registries
+    policies.kyverno.io/category: Supply chain
+spec:
+  validationActions: [Audit]
+  autogen:
+    podControllers:
+      controllers: [deployments, statefulsets, daemonsets, jobs, cronjobs, replicasets]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  variables:
+    - name: allowed
+      expression: "['ghcr.io/your-org/', 'cgr.dev/chainguard/', 'registry.k8s.io/']"
+    - name: containers
+      expression: >-
+        object.spec.containers
+        + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - expression: variables.containers.all(c, variables.allowed.exists(r, c.image.startsWith(r)))
+      messageExpression: >-
+        'Images must come from an approved registry (' + variables.allowed.join(', ') + '). Not approved: '
+        + variables.containers.filter(c, !variables.allowed.exists(r, c.image.startsWith(r))).map(c, c.image).join(', ')
