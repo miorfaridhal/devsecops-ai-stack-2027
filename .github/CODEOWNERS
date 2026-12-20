@@ -1,0 +1,7 @@
+# Changes to CI, the samples people copy, and AI agent settings need the owner's review.
+*                    @miorfaridhal
+/.github/            @miorfaridhal
+/pipeline/           @miorfaridhal
+/guardrails/         @miorfaridhal
+/renovate.json       @miorfaridhal
+/SECURITY.md         @miorfaridhal

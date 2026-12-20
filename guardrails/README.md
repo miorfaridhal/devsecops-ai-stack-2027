@@ -1,0 +1,9 @@
+# Guardrails
+
+Ready-to-copy guardrails for the [2027 stack](https://miorfaridhal.github.io/devsecops-ai-stack-2027/). The [sample pipelines](../pipeline/) check your code and builds; these files stop problems earlier, control what AI agents can do and test how your AI features hold up under attack.
+
+| Folder | What's in it | Use it with |
+|---|---|---|
+| [`ai-agents/`](ai-agents/) | Rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents | Claude Code, Copilot, Cursor, Codex |
+| [`pre-commit/`](pre-commit/) | Secrets, insecure code, risky infrastructure config and unsafe workflows, checked on the developer's machine before each commit | [pre-commit](https://pre-commit.com), alongside [`pipeline/01-code-scan.yml`](../pipeline/01-code-scan.yml) |
+| [`ai-redteam/`](ai-redteam/) | A promptfoo red-team config covering prompt injection, data leaks, tool misuse and more | [`pipeline/03-ai-redteam.yml`](../pipeline/03-ai-redteam.yml) |

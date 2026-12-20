@@ -6,10 +6,13 @@
 #   The HTML and JSON reports are saved as a workflow artifact.
 #
 # How to use
-#   1. Add a promptfooconfig.yaml with a "redteam" section to your repo (npx promptfoo redteam init).
-#   2. Add your model provider's key as a repository secret named LLM_API_KEY.
-#      Rename OPENAI_API_KEY below to the variable your provider expects (for example ANTHROPIC_API_KEY).
-#   3. Copy this file to .github/workflows/ai-redteam.yml.
+#   1. Copy guardrails/ai-redteam/promptfooconfig.yaml from this repo to your repo root and edit
+#      its target and purpose to match your app.
+#   2. Add a repository variable TARGET_URL: the endpoint of a test or staging copy of your app.
+#   3. Add your model provider's key as a repository secret named LLM_API_KEY. promptfoo uses it
+#      to write the attacks and grade the answers. Rename OPENAI_API_KEY below to the variable
+#      your provider expects (for example ANTHROPIC_API_KEY).
+#   4. Copy this file to .github/workflows/ai-redteam.yml.
 #   Pull requests from forks get no secrets, so the job is skipped for them.
 #
 # Every action is pinned to a full commit SHA and promptfoo to an exact version.
@@ -48,6 +51,7 @@ jobs:
       - name: Generate and run the red-team tests (fails if any attack succeeds)
         env:
           OPENAI_API_KEY: ${{ secrets.LLM_API_KEY }}
+          TARGET_URL: ${{ vars.TARGET_URL }}
           PROMPTFOO_DISABLE_TELEMETRY: "1"
         run: |
           npx --yes promptfoo@0.128.0 redteam generate -c promptfooconfig.yaml -o redteam.yaml

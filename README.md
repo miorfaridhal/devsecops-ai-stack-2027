@@ -1,6 +1,8 @@
 # DevSecOps for the AI era: a 2027 stack
 
-**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipelines](pipeline/)**
+[![security](https://github.com/miorfaridhal/devsecops-ai-stack-2027/actions/workflows/security.yml/badge.svg)](https://github.com/miorfaridhal/devsecops-ai-stack-2027/actions/workflows/security.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/miorfaridhal/devsecops-ai-stack-2027/badge)](https://scorecard.dev/viewer/?uri=github.com/miorfaridhal/devsecops-ai-stack-2027)
+
+**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipelines](pipeline/)** · **[Guardrails](guardrails/)**
 
 AI now writes, reviews and fixes a large share of our code, and attackers use it too. This repo is my proposal for a DevSecOps stack that holds up in 2027. It has seven security layers, the tools I'd pick for each, a named owner and a pass/fail check for every control, and the attacks each layer is there to stop. It's vendor-neutral, and every layer has an open-source option, so a small team can run all of it.
 
@@ -38,6 +40,7 @@ On the site, each step comes with the reason behind it and what it looks like in
 | [Roadmap](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#roadmap) | A 2027 plan in four quarters |
 | [Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html) | One-page summary; add `?mode=video` for a 27-second animated version |
 | [Sample pipelines](pipeline/) | Five ready-to-use GitHub Actions workflows (code scan, container build and sign, AI red-team, DAST, repo hardening) built on the open-source picks, with every action and image pinned. Copy the ones you need |
+| [Guardrails](guardrails/) | Ready-to-copy guardrails: rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents; pre-commit checks for developers; and a promptfoo red-team config for your LLM app |
 
 ## The seven layers
 
@@ -78,7 +81,7 @@ Each tool gets 1 to 5 on six criteria, weighted and scaled to 100. Finding vulne
 | **Slopsquatting** | Registering package names that AI assistants invent, so that installing them pulls in malware |
 | **Package cooldown** | A rule that blocks package versions newer than a few days, which stops fresh malicious releases |
 | **Red teaming** | Attacking your own system the way a real attacker would, here aimed at AI features |
-| **Guardrails** | Filters that check prompts and model outputs at runtime |
+| **Guardrails** | Limits on what AI can do: filters on prompts and model outputs at runtime, and permissions and checks on what coding agents may run |
 | **CNAPP / ASPM** | Cloud-native application protection platform / application security posture management: one view of cloud and code risk |
 | **SOC** | Security operations centre: the team and tools that detect and respond to attacks |
 | **KEV / EPSS** | CISA's list of vulnerabilities known to be exploited / a score for how likely a vulnerability is to be exploited soon |
@@ -92,7 +95,7 @@ Each tool gets 1 to 5 on six criteria, weighted and scaled to 100. Finding vulne
 
 ## Under the hood
 
-Plain HTML and JavaScript with no build step, served by GitHub Pages. Every page reads [`data/stack.js`](data/stack.js), so changing a pick or a score there updates the whole site. The 3D scene uses [Three.js](https://threejs.org) r170, included under `assets/vendor/three/`.
+Plain HTML and JavaScript with no build step, served by GitHub Pages. The repo follows its own advice: pinned actions, a security workflow, Renovate with a 7-day cooldown, code owners and a [security policy](SECURITY.md). Every page reads [`data/stack.js`](data/stack.js), so changing a pick or a score there updates the whole site. The 3D scene uses [Three.js](https://threejs.org) r170, included under `assets/vendor/three/`.
 
 ## License
 

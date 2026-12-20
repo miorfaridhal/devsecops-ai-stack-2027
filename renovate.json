@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "minimumReleaseAge": "7 days",
+  "labels": ["dependencies"],
+  "github-actions": {
+    "managerFilePatterns": ["/^pipeline/[^/]+\\.ya?ml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Container images pinned by tag and digest in workflows, samples and MCP config",
+      "managerFilePatterns": [
+        "/^pipeline/[^/]+\\.ya?ml$/",
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/",
+        "/^guardrails/.+\\.json$/"
+      ],
+      "matchStrings": [
+        "(?<depName>[a-z0-9][a-z0-9./-]*[a-z0-9]):(?<currentValue>v?[0-9][A-Za-z0-9._-]*)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "promptfoo pinned in the AI red-team sample",
+      "managerFilePatterns": ["/^pipeline/[^/]+\\.ya?ml$/", "/^guardrails/.+\\.ya?ml$/"],
+      "matchStrings": ["promptfoo@(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"],
+      "depNameTemplate": "promptfoo",
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group the sample pins into one weekly pull request",
+      "matchFileNames": ["pipeline/**", "guardrails/**"],
+      "groupName": "sample pins",
+      "schedule": ["before 6am on monday"]
+    }
+  ]
+}

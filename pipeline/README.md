@@ -6,7 +6,7 @@ Five GitHub Actions workflows that put the open-source picks from the [2027 stac
 |---|---|---|---|---|
 | [`01-code-scan.yml`](01-code-scan.yml) | Code | Leaked secrets (TruffleHog), insecure code (Semgrep), vulnerable dependencies (OSV-Scanner), risky infrastructure config (Checkov) | Every pull request and push to `main` | Nothing |
 | [`02-container-build-sign.yml`](02-container-build-sign.yml) | Supply chain | Builds and pushes the image, blocks high or critical vulnerabilities (Grype), creates an SBOM (Syft), signs SLSA provenance and the SBOM without stored keys | Push to `main` and `v*` tags | A `Dockerfile`; a public repo or GitHub Enterprise Cloud for attestations |
-| [`03-ai-redteam.yml`](03-ai-redteam.yml) | AI & agents | Prompt injection, jailbreaks, data leaks and excessive agency against your LLM app (promptfoo) | Pull requests, weekly, on demand | `promptfooconfig.yaml` and a `LLM_API_KEY` secret |
+| [`03-ai-redteam.yml`](03-ai-redteam.yml) | AI & agents | Prompt injection, jailbreaks, data leaks and excessive agency against your LLM app (promptfoo) | Pull requests, weekly, on demand | A `promptfooconfig.yaml` ([sample](../guardrails/ai-redteam/promptfooconfig.yaml)), a `TARGET_URL` variable and a `LLM_API_KEY` secret |
 | [`04-dast.yml`](04-dast.yml) | Test | Baseline scan of your running staging site (OWASP ZAP) | Nightly, on demand | A `STAGING_URL` repository variable |
 | [`05-repo-hardening.yml`](05-repo-hardening.yml) | Govern | Your workflow files (zizmor) and your repo's security score (OpenSSF Scorecard) | Pushes, pull requests, weekly | Nothing |
 
