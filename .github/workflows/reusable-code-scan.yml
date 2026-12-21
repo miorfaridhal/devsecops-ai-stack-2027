@@ -1,0 +1,113 @@
+# Reusable version of pipeline/01-code-scan.yml.
+# Secrets in git history (TruffleHog), insecure code (Semgrep), vulnerable dependencies
+# (OSV-Scanner) and risky infrastructure config (Checkov). See pipeline/README.md for how to call it.
+
+name: reusable-code-scan
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Folder to scan for code, dependencies and infrastructure config. The secrets scan always covers the whole history.
+        type: string
+        default: "."
+      semgrep-config:
+        description: Semgrep rules to use, for example p/default, p/owasp-top-ten or a path to your own rules.
+        type: string
+        default: p/default
+      upload-sarif:
+        description: Send Semgrep and OSV-Scanner results to the Security tab. Needs security-events write, and GitHub Code Security on private repos.
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: TruffleHog (fails only on verified, live secrets)
+        run: |
+          docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:3.100.2@sha256:95a65156437eb1a8c5504806f2cea2052a2d0ca08d105a44eae22017fe979332 \
+            git file:///repo --only-verified --fail
+
+  sast:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Semgrep (fails on findings)
+        env:
+          SCAN_PATH: ${{ inputs.path }}
+          SEMGREP_CONFIG: ${{ inputs.semgrep-config }}
+        run: |
+          mkdir -p reports && chmod 777 reports   # the container may run as a different user
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/reports:/reports" -w /src semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402 \
+            semgrep scan --config "$SEMGREP_CONFIG" --metrics off --error --text --sarif-output=/reports/semgrep.sarif "$SCAN_PATH"
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: always() && inputs.upload-sarif && hashFiles('reports/semgrep.sarif') != ''
+        with:
+          sarif_file: reports/semgrep.sarif
+          category: semgrep
+
+  dependencies:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: OSV-Scanner (fails on known vulnerabilities; passes if there are no package manifests)
+        env:
+          SCAN_PATH: ${{ inputs.path }}
+        run: |
+          code=0
+          docker run --rm -v "$PWD:/src" -w /src ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e \
+            scan source -r --format sarif "$SCAN_PATH" > osv.sarif || code=$?
+          if [ "$code" -eq 128 ]; then echo "No package manifests found."; rm -f osv.sarif; exit 0; fi
+          jq -r '.runs[].results[] | "\(.ruleId)  \(.message.text | split("\n")[0])"' osv.sarif | sort -u || true
+          exit "$code"
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: always() && inputs.upload-sarif && hashFiles('osv.sarif') != ''
+        with:
+          sarif_file: osv.sarif
+          category: osv-scanner
+
+  iac:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Checkov (fails on failed policies)
+        env:
+          SCAN_PATH: ${{ inputs.path }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src bridgecrew/checkov:3.4.15@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc \
+            -d "$SCAN_PATH" --quiet --compact

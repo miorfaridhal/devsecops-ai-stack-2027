@@ -1,0 +1,62 @@
+# Reusable version of pipeline/05-repo-hardening.yml.
+# Checks your workflow files (zizmor) and your repo's security practices (OpenSSF Scorecard).
+# See pipeline/README.md.
+#
+# Scorecard results go to your Security tab. Publishing to the public Scorecard site (for the badge)
+# has strict rules about the workflow that runs it, so it's off here. Use pipeline/05 directly for the badge.
+
+name: reusable-repo-hardening
+
+on:
+  workflow_call:
+    inputs:
+      workflows-path:
+        description: Folder with the workflow files to check.
+        type: string
+        default: .github/workflows
+      scorecard:
+        description: Run OpenSSF Scorecard. It needs security-events write and is skipped on pull requests.
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  workflows:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: zizmor
+        env:
+          WORKFLOWS_PATH: ${{ inputs.workflows-path }}
+        run: pipx run zizmor==1.33.1 --offline "$WORKFLOWS_PATH"
+
+  scorecard:
+    if: inputs.scorecard && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # upload results to code scanning
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard.sarif
+          results_format: sarif
+          publish_results: false
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: scorecard.sarif
+          category: scorecard

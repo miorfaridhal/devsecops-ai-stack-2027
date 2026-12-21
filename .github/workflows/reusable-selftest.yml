@@ -1,0 +1,44 @@
+# Calls the reusable workflows on this repo, so a change to one is tested before anyone pins it.
+# Build-and-sign and the AI red team aren't called here: one would publish an image from this repo
+# and the other needs a live LLM app to attack.
+
+name: reusable-selftest
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/reusable-*.yml"]
+  pull_request:
+    paths: [".github/workflows/reusable-*.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-scan:
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/reusable-code-scan.yml
+    with:
+      path: demo            # the safe demo app; the rest of the repo holds deliberately bad test files
+      upload-sarif: false
+
+  repo-hardening:
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/reusable-repo-hardening.yml
+    with:
+      scorecard: false      # security.yml already runs and publishes Scorecard for this repo
+
+  dast:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/reusable-dast.yml
+    with:
+      target-url: https://miorfaridhal.github.io/devsecops-ai-stack-2027/   # this repo's own site

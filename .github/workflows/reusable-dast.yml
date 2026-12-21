@@ -1,0 +1,47 @@
+# Reusable version of pipeline/04-dast.yml.
+# Runs the OWASP ZAP baseline scan against a running site: missing security headers, cookie flags,
+# information leaks and other common issues, without attacking it aggressively. See pipeline/README.md.
+# Only scan sites you own or have permission to test.
+
+name: reusable-dast
+
+on:
+  workflow_call:
+    inputs:
+      target-url:
+        description: The site to scan, for example https://staging.example.com.
+        type: string
+        required: true
+      fail-on-warnings:
+        description: Fail on ZAP warnings as well as failures. Off by default, so you can see the warnings first.
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  zap-baseline:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: ZAP baseline scan
+        env:
+          TARGET_URL: ${{ inputs.target-url }}
+          STRICT: ${{ inputs.fail-on-warnings }}
+        run: |
+          mkdir -p zap && chmod 777 zap   # the ZAP container writes its report as a different user
+          ignore_warnings="-I"
+          if [ "$STRICT" = "true" ]; then ignore_warnings=""; fi
+          # shellcheck disable=SC2086 # ignore_warnings is empty or a single flag
+          docker run --rm -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c \
+            zap-baseline.py -t "$TARGET_URL" -r zap-report.html $ignore_warnings
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: zap-report
+          path: zap/zap-report.html
+          if-no-files-found: ignore
