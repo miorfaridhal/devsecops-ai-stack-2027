@@ -19,6 +19,9 @@
 :root{color-scheme:light;--ink:#0d1b2e;--soft:#4a5d75;--mute:#7b8ca3;--line:#dbe4ef;--blue:#2463eb;--acc:#ff6a13;--red:#e2384a;--ok:#0f9d6e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:#f5f8fc}
+/* in a browser window that is not 1080x1350, centre the frame and scale it to fit */
+body.fit{position:relative;height:100vh;overflow:hidden;background:#e8eef6}
+body.fit #p{position:absolute;left:50%;top:50%;margin:-675px 0 0 -540px;transform-origin:center;box-shadow:0 24px 60px #0d1b2e26;border-radius:6px}
 body{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
 #p{position:relative;width:1080px;height:1350px;overflow:hidden;
   background:
@@ -141,7 +144,7 @@ footer .dot{display:inline-block;width:8px;height:8px;border-radius:50%;backgrou
     <div data-ph="end"><b>The full breakdown is free on GitHub</b><span>Scores, controls and five sample pipelines · link in the comments</span></div>
   </section>
   <div id="fx" style="position:absolute;inset:0;background:#f3f7fc;opacity:0;pointer-events:none"></div>
-  <footer><span><span class="dot"></span>Full breakdown and sample pipelines: <b>github.com/miorfaridhal/devsecops-ai-stack-2027</b></span><span>My assessment · Dec 2026</span></footer>
+  <footer><span><span class="dot"></span>Toolkit, self-check and compliance map: <b>github.com/miorfaridhal/devsecops-ai-stack-2027</b></span><span>Dec 2026</span></footer>
 </div>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
 <script src="data/stack.js"></script>
@@ -301,6 +304,12 @@ function frame(t) {
   }
   return o;
 }
+{ const box = $("p");
+  const fit = () => { const w = innerWidth, h = innerHeight;
+    const exact = w === 1080 && h === 1350;
+    document.body.classList.toggle("fit", !exact);
+    box.style.transform = exact ? "" : `scale(${Math.min(1, w / 1080, h / 1350)})`; };
+  addEventListener("resize", fit); fit(); }
 window.__render = t => { frame(t); return true; };
 window.__scene = scene; window.__TL = TL; window.__ready = true;
 if (q.has("t")) frame(+q.get("t"));
