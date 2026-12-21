@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Appendix: the toolkit · DevSecOps for the AI era</title>
-<meta name="description" content="Everything in the DevSecOps 2027 repo you can copy and run: sample pipelines, AI agent guardrails, policies, a live demo and incident runbooks.">
+<title>Appendix · DevSecOps for the AI era</title>
+<meta name="description" content="The practical side of the DevSecOps 2027 stack: sample pipelines, guardrails for AI agents, policies, a live demo and incident runbooks you can reuse.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="assets/fonts.css">
 <style>
@@ -104,31 +104,31 @@ ol.order p{font-size:14.5px;color:var(--soft);margin:0}
 
 <header class="band" id="top"><div class="wrap hero">
   <span class="eyebrow">Appendix</span>
-  <h1>The toolkit: <b>copy it, run it</b></h1>
-  <p class="lead">The <a href="index.html">stack</a> says what to run and why. This page lists everything in the repo you can put to work today: ready-to-use pipelines, guardrails for AI agents, policies, a live demo that shows the checks catching real bugs, and runbooks for the day something goes wrong. Every file is free to copy, and every action and image in it is pinned.</p>
+  <h1>Take what <b>you need</b></h1>
+  <p class="lead">The <a href="index.html">main page</a> explains what I'd run and why. This one is the practical side. It's everything in the repo you can lift into your own projects, from pipelines and agent guardrails to a working demo and runbooks for bad days. I've pinned every action and image, so nothing changes under you.</p>
   <div class="jump" id="jump"></div>
 </div></header>
 
 <section class="band alt" id="map"><div class="wrap">
-  <span class="eyebrow">How it fits together</span>
+  <span class="eyebrow">The big picture</span>
   <h2>Where each piece runs</h2>
-  <p class="lead">From a developer's laptop to production, each stage has its own checks. If one misses a problem, the next one gets a second chance at it.</p>
+  <p class="lead">A problem is cheaper to fix the earlier you catch it. So there's a check at every stage, from the laptop to production, and each one backs up the one before.</p>
   <div class="flow" id="flow"></div>
-  <div class="across"><b>Across every stage: AI agents.</b> <span><a href="#guardrails">Agent guardrails</a> limit what coding agents can read, run and change, wherever they work.</span></div>
+  <div class="across"><b>AI agents turn up at every stage.</b> <span>So the <a href="#guardrails">agent guardrails</a> go wherever they go.</span></div>
 </div></section>
 
 <div id="sections"></div>
 
 <section class="band" id="demo"><div class="wrap sec" style="--sc:#e2384a">
   <div>
-    <span class="eyebrow">Proof it works</span>
+    <span class="eyebrow">The demo</span>
     <h2>Live demo</h2>
-    <p class="lead">A small order-lookup app that passes every check on <code>main</code>, and an open pull request that adds the mistakes AI assistants and busy people really make. Each check fails on the exact change that caused it. The pull request is never merged.</p>
-    <a class="cta" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1">See the pull request and its failing checks →</a>
+    <p class="lead">Talk is cheap, so here's a small order-lookup app. On <code>main</code> it's written properly and every check passes. The open pull request adds the kind of mistakes that slip through on a busy day, whether a person or an AI wrote the code. Every check goes red on the change that caused it. It will never be merged.</p>
+    <a class="cta" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1">Open the pull request →</a>
   </div>
   <div>
     <table class="demo"><thead><tr><th>Check</th><th>What the pull request adds</th><th>On <code>main</code></th><th>On the PR</th></tr></thead><tbody id="demoRows"></tbody></table>
-    <p class="note">Every bug in the pull request is marked <code>DEMO BUG</code> in the diff, and each failed check writes what it found to the run summary. The code is in <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/tree/main/demo"><code>demo/</code></a> and the workflow in <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/blob/main/.github/workflows/demo.yml"><code>demo.yml</code></a>.</p>
+    <p class="note">Search the diff for <code>DEMO BUG</code> to find each mistake. Each failed check also writes up what it found on the run's summary page. The app lives in <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/tree/main/demo"><code>demo/</code></a> and the workflow in <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/blob/main/.github/workflows/demo.yml"><code>demo.yml</code></a>.</p>
   </div>
 </div></section>
 
@@ -136,8 +136,8 @@ ol.order p{font-size:14.5px;color:var(--soft);margin:0}
 
 <section class="band alt" id="order"><div class="wrap">
   <span class="eyebrow">Where to begin</span>
-  <h2>Adopt it in this order</h2>
-  <p class="lead">Each step is useful on its own and needs little from the next. The first two need almost no setup.</p>
+  <h2>If I were starting today</h2>
+  <p class="lead">This is the order I'd go in. Each step pays off on its own, and the first two take an afternoon.</p>
   <ol class="order" id="orderList"></ol>
 </div></section>
 
@@ -149,46 +149,46 @@ ol.order p{font-size:14.5px;color:var(--soft);margin:0}
     <a href="poster.html">Poster</a>
     <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/blob/main/SECURITY.md">Report a security problem</a>
   </div>
-  <p>Everything here is a starting point, not a drop-in: read each file, change the placeholders (<code>your-org</code>, registries, URLs) and run new policies in audit mode first. Pins were last checked in December 2026. Tool names are trademarks of their owners.</p>
+  <p>Treat all of this as a starting point rather than something to drop straight in. You'll need to swap placeholders like <code>your-org</code> for your own values, and I'd run any new policy in audit mode for a while before enforcing it. I last checked the pins in December 2026. Tool names belong to their owners.</p>
 </div></footer>
 
 <script>
 const G='https://github.com/miorfaridhal/devsecops-ai-stack-2027/', T=G+'tree/main/', B=G+'blob/main/';
 const SEC=[
- {id:'pipelines',c:'#2463eb',kick:'GitHub Actions',h:'Sample pipelines',lead:'Five standalone workflows built on the open-source picks. Copy the ones you need into <code>.github/workflows/</code>.',all:T+'pipeline',cards:[
-  ['Code scan','01-code-scan.yml','Leaked secrets (TruffleHog), insecure code (Semgrep), vulnerable dependencies (OSV-Scanner) and risky infrastructure config (Checkov).','Every pull request','Nothing',B+'pipeline/01-code-scan.yml'],
-  ['Container build and sign','02-container-build-sign.yml','Builds the image, blocks high and critical vulnerabilities (Grype), creates an SBOM (Syft) and signs build provenance with no stored keys.','Push to main, tags','A Dockerfile',B+'pipeline/02-container-build-sign.yml'],
-  ['AI red-team','03-ai-redteam.yml','Attacks your LLM app with prompt injection, jailbreaks, data-leak and tool-misuse tests (promptfoo).','PRs, weekly','A test URL and an API key',B+'pipeline/03-ai-redteam.yml'],
-  ['DAST','04-dast.yml','A baseline scan of your running staging site (OWASP ZAP).','Nightly','A staging URL',B+'pipeline/04-dast.yml'],
-  ['Repo hardening','05-repo-hardening.yml','Audits your workflow files (zizmor) and scores your repo\'s security practices (OpenSSF Scorecard).','Push, weekly','Nothing',B+'pipeline/05-repo-hardening.yml']],
-  note:'Built the same way: no permissions by default, every action pinned to a commit SHA and every image to a digest, runner traffic watched by Harden-Runner, and checked by zizmor and actionlint. <a href="'+T+'pipeline">How to use them →</a>'},
- {id:'guardrails',c:'#ff6a13',kick:'AI agents and developers',h:'Guardrails',lead:'Limits on what AI coding agents can do, checks on the developer\'s machine, and attack tests for your AI features.',all:T+'guardrails',cards:[
-  ['Agent rules','AGENTS.md','Security rules in plain words for every AI coding agent: secrets, dependencies, CI settings and content to treat as data, not instructions.','Copilot, Cursor, Codex, Claude Code','Copy to repo root',B+'guardrails/ai-agents/AGENTS.md'],
-  ['Agent permissions','.claude/settings.json','Denies reading secrets, downloads, sudo, publishing and force-pushes; asks before pushes, installs and infra changes.','Claude Code','Edit the allow list',B+'guardrails/ai-agents/.claude/settings.json'],
-  ['Pre-action hook','guard.sh','Checks every shell command and file edit before it runs. Blocks risky commands and secrets in files. Tested on 28 cases.','Claude Code','bash and jq',B+'guardrails/ai-agents/.claude/hooks/guard.sh'],
-  ['MCP allowlist','.mcp.json','One approved MCP server: GitHub, read-only, three toolsets, image pinned by digest.','Claude Code','A read-only token',B+'guardrails/ai-agents/.mcp.json'],
-  ['Pre-commit checks','.pre-commit-config.yaml','gitleaks, Semgrep, Checkov and zizmor on every commit, before code leaves the laptop.','Developer machines','pre-commit',B+'guardrails/pre-commit/.pre-commit-config.yaml'],
-  ['Red-team config','promptfooconfig.yaml','17 attack types and 5 strategies against your LLM app, mapped to the OWASP LLM and Agentic Top 10.','Pipeline 03','Your app\'s URL',B+'guardrails/ai-redteam/promptfooconfig.yaml']],
-  note:'Why several layers: instructions can be talked around, so permissions, a hook and human review back them up. <a href="'+T+'guardrails/ai-agents">Read the agent guardrails →</a>'},
- {id:'policies',c:'#0f9f8f',kick:'Policy as code',h:'Policies',lead:'Infrastructure and runtime rules a machine enforces, with tests that prove them.',all:T+'guardrails/policies',cards:[
-  ['Images pinned by digest','require-image-digest.yaml','Rejects images that could change under a moved tag.','Kyverno 1.20','Audit mode first',B+'guardrails/policies/kubernetes/require-image-digest.yaml'],
-  ['Approved registries','restrict-image-registries.yaml','Images only from registries you trust.','Kyverno 1.20','Your registry list',B+'guardrails/policies/kubernetes/restrict-image-registries.yaml'],
-  ['Hardened pods','harden-pods.yaml','No root, no privileged containers, no host access, read-only filesystem, no auto-mounted API token.','Kyverno 1.20','Audit mode first',B+'guardrails/policies/kubernetes/harden-pods.yaml'],
-  ['Verified build provenance','verify-image-provenance.yaml','Only images signed by your own GitHub workflows (pipeline 02) may run.','Kyverno 1.20','Your GitHub org',B+'guardrails/policies/kubernetes/verify-image-provenance.yaml'],
-  ['Terraform plan checks','terraform.rego','Blocks open SSH and RDP, public buckets and databases, admin IAM policies and open ML notebooks; warns on missing owner tags.','Conftest / OPA','A plan in JSON',B+'guardrails/policies/terraform/terraform.rego']],
-  note:'Tested: 19 Kyverno tests and 18 OPA unit tests pass. Written for Kyverno 1.20, which no longer runs the older <code>ClusterPolicy</code> format most examples still use. <a href="'+T+'guardrails/policies">Policy guide →</a>'}];
+ {id:'pipelines',c:'#2463eb',kick:'GitHub Actions',h:'Sample pipelines',lead:'Five workflows built on the open-source tools from the stack. Each one stands on its own, so you can take just the one you want and drop it into <code>.github/workflows/</code>.',all:T+'pipeline',cards:[
+  ['Code scan','01-code-scan.yml','Looks for leaked secrets, insecure code, vulnerable packages and risky infrastructure settings on every pull request.','Every pull request','No setup',B+'pipeline/01-code-scan.yml'],
+  ['Container build and sign','02-container-build-sign.yml','Builds your image and stops it if Grype finds anything high or critical. Then it writes an SBOM and signs a record of how it was built, with no signing keys to look after.','Push to main, tags','A Dockerfile',B+'pipeline/02-container-build-sign.yml'],
+  ['AI red-team','03-ai-redteam.yml','Throws prompt injection, jailbreaks and data-leak attempts at your LLM app with promptfoo, and fails if any of them get through.','PRs, weekly','A test URL and an API key',B+'pipeline/03-ai-redteam.yml'],
+  ['DAST','04-dast.yml','Runs an OWASP ZAP scan against your staging site every night.','Nightly','A staging URL',B+'pipeline/04-dast.yml'],
+  ['Repo hardening','05-repo-hardening.yml','Checks your workflow files with zizmor and gives the repo an OpenSSF Scorecard rating.','Push, weekly','No setup',B+'pipeline/05-repo-hardening.yml']],
+  note:'They share the same habits. Jobs get no permissions they don\'t need, every action is pinned to a commit and every image to a digest, and Harden-Runner keeps an eye on outbound traffic. zizmor and actionlint check them on every push. <a href="'+T+'pipeline">Setup notes →</a>'},
+ {id:'guardrails',c:'#ff6a13',kick:'AI agents and developers',h:'Guardrails',lead:'Coding agents are quick and genuinely useful, but they do what they\'re told, sometimes by the wrong person. These files put limits around them, add checks on the developer\'s laptop, and test your AI features the way an attacker would.',all:T+'guardrails',cards:[
+  ['Agent rules','AGENTS.md','The security rules I\'d give any new team member, written for AI agents. It covers secrets, packages and CI settings, and why text in an issue is never an order.','Copilot, Cursor, Codex, Claude Code','Goes in the repo root',B+'guardrails/ai-agents/AGENTS.md'],
+  ['Agent permissions','.claude/settings.json','Claude Code can\'t read secrets, pipe in scripts, use sudo, publish or force-push. It has to ask before pushing, installing or touching infrastructure.','Claude Code','Adjust the allow list',B+'guardrails/ai-agents/.claude/settings.json'],
+  ['Pre-action hook','guard.sh','A small script that looks at every command and file edit before it happens. It stops the dangerous ones and catches secrets on their way into code. I tested it against 28 cases.','Claude Code','bash and jq',B+'guardrails/ai-agents/.claude/hooks/guard.sh'],
+  ['MCP allowlist','.mcp.json','Only one MCP server is allowed. It\'s GitHub, read-only, limited to three toolsets and pinned to an exact image.','Claude Code','A read-only token',B+'guardrails/ai-agents/.mcp.json'],
+  ['Pre-commit checks','.pre-commit-config.yaml','gitleaks, Semgrep, Checkov and zizmor run each time you commit, so most problems never leave your laptop.','Developer machines','pre-commit',B+'guardrails/pre-commit/.pre-commit-config.yaml'],
+  ['Red-team config','promptfooconfig.yaml','A ready-made promptfoo setup with 17 kinds of attack and 5 ways of disguising them, lined up with the OWASP LLM and Agentic Top 10.','Pipeline 03','Your app\'s URL',B+'guardrails/ai-redteam/promptfooconfig.yaml']],
+  note:'Why so many layers? An agent can be talked out of its instructions. Permissions, the hook and a human reviewer don\'t care what it was told. <a href="'+T+'guardrails/ai-agents">More on the agent guardrails →</a>'},
+ {id:'policies',c:'#0f9f8f',kick:'Policy as code',h:'Policies',lead:'Rules for your cloud and your cluster that a machine enforces, so nobody has to remember them. Each one comes with tests.',all:T+'guardrails/policies',cards:[
+  ['Images pinned by digest','require-image-digest.yaml','Turns away any image that isn\'t pinned by digest, so a moved tag can\'t quietly swap the code.','Kyverno 1.20','Start in audit mode',B+'guardrails/policies/kubernetes/require-image-digest.yaml'],
+  ['Approved registries','restrict-image-registries.yaml','Only lets in images from registries you\'ve approved.','Kyverno 1.20','Needs your registry list',B+'guardrails/policies/kubernetes/restrict-image-registries.yaml'],
+  ['Hardened pods','harden-pods.yaml','No root, no privileged containers, no access to the host, a read-only filesystem, and no Kubernetes token unless the pod really needs one.','Kyverno 1.20','Start in audit mode',B+'guardrails/policies/kubernetes/harden-pods.yaml'],
+  ['Verified build provenance','verify-image-provenance.yaml','Only runs images that your own GitHub workflows built and signed with pipeline 02.','Kyverno 1.20','Needs your GitHub org',B+'guardrails/policies/kubernetes/verify-image-provenance.yaml'],
+  ['Terraform plan checks','terraform.rego','Catches open SSH and RDP, public buckets and databases, admin-level IAM policies and open ML notebooks before you apply. It also flags anything without an owner tag.','Conftest / OPA','Needs a plan in JSON',B+'guardrails/policies/terraform/terraform.rego']],
+  note:'All 19 Kyverno tests and 18 OPA tests pass. I wrote these for Kyverno 1.20, which dropped the older <code>ClusterPolicy</code> format that most examples online still use. <a href="'+T+'guardrails/policies">Policy guide →</a>'}];
 const SEC2=[
- {id:'runbooks',c:'#d4377a',kick:'When something goes wrong',h:'Incident runbooks',lead:'What to do on the day, written so someone who has never handled the incident can follow it under pressure.',all:T+'runbooks',cards:[
-  ['Compromised CI action','compromised-ci-action.md','A GitHub Action you use was hijacked or its tags were moved, as with trivy-action in March 2026.','SEV-2 by default','First step: block it org-wide',B+'runbooks/compromised-ci-action.md'],
-  ['Malicious package','malicious-package.md','A dependency was poisoned, or a self-spreading worm hit npm or PyPI.','SEV-2 by default','First step: stop installs',B+'runbooks/malicious-package.md'],
-  ['Leaked token','leaked-token.md','A token, key or password was exposed by a person, a tool or an AI agent.','SEV-2 by default','First step: revoke, then look',B+'runbooks/leaked-token.md'],
-  ['AI agent incident','ai-agent-incident.md','An agent followed injected instructions, misused a tool, or an MCP server turned malicious.','SEV-2 by default','First step: stop the agent',B+'runbooks/ai-agent-incident.md']],
-  note:'Every runbook has the same shape: signals, the first 30 minutes, scope, recovery, evidence to keep, and the controls that stop it next time. Shared roles, severity levels and reporting deadlines (including the EU CRA\'s 24-hour early warning) are in the <a href="'+T+'runbooks">runbooks guide →</a>'},
- {id:'repo',c:'#5b6ef0',kick:'Practising what it preaches',h:'This repo\'s own security',lead:'The repo runs the same guardrails it recommends.',all:G,cards:[
-  ['Security policy','SECURITY.md','How to report a problem privately, what\'s in scope and how fast you\'ll hear back.','GitHub','',B+'SECURITY.md'],
-  ['Code owners','CODEOWNERS','Changes to CI, samples, guardrails and agent settings need the owner\'s review.','GitHub','',B+'.github/CODEOWNERS'],
-  ['Renovate','renovate.json','Keeps every pin current, including image digests, and waits 7 days before taking a new release.','Renovate app','',B+'renovate.json'],
-  ['Security workflow','security.yml','TruffleHog, zizmor on every workflow and sample, and OpenSSF Scorecard on every push.','GitHub Actions','',B+'.github/workflows/security.yml']]}];
+ {id:'runbooks',c:'#d4377a',kick:'When things go wrong',h:'Incident runbooks',lead:'Written for whoever is on call at 2 a.m. and has never dealt with this before.',all:T+'runbooks',cards:[
+  ['Compromised CI action','compromised-ci-action.md','One of your GitHub Actions has been hijacked, or its tags now point somewhere else. It happened to trivy-action in March 2026.','Usually SEV-2','First move: block it everywhere',B+'runbooks/compromised-ci-action.md'],
+  ['Malicious package','malicious-package.md','A package you depend on turns out to be poisoned, or a worm is working its way through npm or PyPI.','Usually SEV-2','First move: stop installs',B+'runbooks/malicious-package.md'],
+  ['Leaked token','leaked-token.md','A token, key or password got out, whether a person, a tool or an AI agent let it slip.','Usually SEV-2','First move: revoke it, then dig',B+'runbooks/leaked-token.md'],
+  ['AI agent incident','ai-agent-incident.md','An agent followed instructions it found in an issue or a web page, used a tool it shouldn\'t have, or an MCP server went bad.','Usually SEV-2','First move: stop the agent',B+'runbooks/ai-agent-incident.md']],
+  note:'They all run the same way, from the first signs and the first 30 minutes through to recovery and what to change afterwards. The <a href="'+T+'runbooks">runbooks guide</a> covers who does what, how serious is serious, and reporting deadlines, including the EU CRA\'s 24-hour early warning.'},
+ {id:'repo',c:'#5b6ef0',kick:'Same rules here',h:'How this repo protects itself',lead:'It would be odd to recommend all this and not use it, so the repo runs the same guardrails.',all:G,cards:[
+  ['Security policy','SECURITY.md','How to tell me about a security problem privately, and how soon you\'ll hear back.','GitHub','',B+'SECURITY.md'],
+  ['Code owners','CODEOWNERS','Nothing changes in CI, the samples, the guardrails or the agent settings without my review.','GitHub','',B+'.github/CODEOWNERS'],
+  ['Renovate','renovate.json','Keeps every pin up to date, image digests included, and waits a week before trusting a new release.','Renovate app','',B+'renovate.json'],
+  ['Security workflow','security.yml','TruffleHog, zizmor and OpenSSF Scorecard run on every push.','GitHub Actions','',B+'.github/workflows/security.yml']]}];
 const FLOW=[
  ['Laptop','Before the commit','#2463eb',[['Pre-commit checks',B+'guardrails/pre-commit/.pre-commit-config.yaml'],['Agent guardrails','#guardrails']]],
  ['Pull request','Before the merge','#3a8dde',[['01 Code scan',B+'pipeline/01-code-scan.yml'],['03 AI red-team',B+'pipeline/03-ai-redteam.yml'],['05 Repo hardening',B+'pipeline/05-repo-hardening.yml'],['Live demo','#demo']]],
@@ -201,12 +201,12 @@ const DEMO=[
  ['Infrastructure','Checkov','A <code>:latest</code> image, root user, no health check, a privileged pod on the host network'],
  ['Kubernetes','Kyverno','An unapproved registry with no digest, privileged container, host network, API token']];
 const ORDER=[
- ['Pre-commit and pipeline 01','Catch secrets, insecure code and vulnerable packages before they merge. No setup beyond copying two files.'],
- ['Pipeline 05 and pinned actions','Pin every action, turn on GitHub\'s SHA-pinning policy and let Renovate keep pins current with a 7-day wait.'],
- ['Agent guardrails','Give coding agents rules, permissions and a hook before they get more access.'],
- ['Pipeline 02','Sign what you build and keep an SBOM, so you can prove what shipped and find a bad package in minutes.'],
- ['Policies in audit mode','Apply the Kyverno and Terraform policies, read the reports for a few weeks, then enforce.'],
- ['Pipelines 03, 04 and the runbooks','Red-team your AI features, scan staging, and rehearse one runbook a quarter.']];
+ ['Pre-commit and pipeline 01','The cheapest win there is. Secrets, insecure code and bad packages get caught before anything is merged.'],
+ ['Pinned actions and pipeline 05','Pin every action to a commit, switch on GitHub\'s pinning policy, and let Renovate keep things current with a week\'s delay.'],
+ ['Agent guardrails','Put the rules, permissions and hook in place before your agents get any more access.'],
+ ['Pipeline 02','Sign what you build and keep an SBOM. When the next bad package hits, you\'ll know within minutes whether you shipped it.'],
+ ['Policies, in audit mode','Turn on the Kyverno and Terraform policies, watch the reports for a few weeks, then start enforcing.'],
+ ['Pipelines 03 and 04, and the runbooks','Red-team your AI features, scan staging, and walk the team through one runbook every quarter.']];
 const esc=s=>s;
 document.getElementById('jump').innerHTML=[...SEC,{id:'demo',c:'#e2384a',h:'Live demo'},...SEC2].map(s=>`<a href="#${s.id}" style="--c:${s.c}"><i></i>${s.h}</a>`).join('');
 document.getElementById('flow').innerHTML=FLOW.map(([h,s,c,items])=>`<div class="stage" style="--c:${c}"><h3>${h}</h3><small>${s}</small><ul>${items.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('')}</ul></div>`).join('');

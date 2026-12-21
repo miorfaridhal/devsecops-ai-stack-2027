@@ -38,7 +38,7 @@ On the site, each step comes with the reason behind it and what it looks like in
 | [Scoring](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#method) | How 64 tools were scored, plus a December 2026 review of what changed and why |
 | [AI risks](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#threats) | 14 AI-era risks mapped to OWASP, with the control that handles each |
 | [Roadmap](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#roadmap) | A 2027 plan in four quarters |
-| [Appendix](https://miorfaridhal.github.io/devsecops-ai-stack-2027/appendix.html) | One page that maps everything you can copy and run (pipelines, guardrails, policies, the live demo, runbooks) to where it runs, and the order to adopt it |
+| [Appendix](https://miorfaridhal.github.io/devsecops-ai-stack-2027/appendix.html) | The practical side: everything in the repo you can reuse, where each piece fits from laptop to production, and the order I'd take it on in |
 | [Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html) | One-page summary; add `?mode=video` for a 27-second animated version |
 | [Sample pipelines](pipeline/) | Five ready-to-use GitHub Actions workflows (code scan, container build and sign, AI red-team, DAST, repo hardening) built on the open-source picks, with every action and image pinned. Copy the ones you need |
 | [Guardrails](guardrails/) | Ready-to-copy guardrails: rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents; pre-commit checks for developers; Kyverno and OPA policies for Kubernetes and Terraform; and a promptfoo red-team config for your LLM app |
