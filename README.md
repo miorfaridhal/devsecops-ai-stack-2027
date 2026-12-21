@@ -40,8 +40,8 @@ On the site, each step comes with the reason behind it and what it looks like in
 | [Roadmap](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#roadmap) | A 2027 plan in four quarters |
 | [Toolkit](https://miorfaridhal.github.io/devsecops-ai-stack-2027/toolkit.html) | The practical side: everything in the repo you can reuse, where each piece fits from laptop to production, and the order I'd take it on in |
 | [Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html) | One-page summary; add `?mode=video` for a 27-second animated version |
-| [Sample pipelines](pipeline/) | Five ready-to-use GitHub Actions workflows (code scan, container build and sign, AI red-team, DAST, repo hardening) built on the open-source picks, with every action and image pinned. Copy the ones you need |
-| [Guardrails](guardrails/) | Ready-to-copy guardrails: rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents; pre-commit checks for developers; Kyverno and OPA policies for Kubernetes and Terraform; and a promptfoo red-team config for your LLM app |
+| [Sample pipelines](pipeline/) | Five GitHub Actions workflows built on the open-source picks: code scan, container build and sign, AI red-team, DAST and repo hardening. Every action and image is pinned, and you can take just the ones you need |
+| [Guardrails](guardrails/) | Guardrails you can drop into your own repos: rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents; pre-commit checks for developers; Kyverno and OPA policies for Kubernetes and Terraform; and a promptfoo red-team config for your LLM app |
 | [Demo](demo/) | A small app that passes every check on `main`, and an [open pull request](https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1) that adds real-world security bugs so you can watch Semgrep, OSV-Scanner, Checkov and Kyverno catch each one |
 | [Runbooks](runbooks/) | What to do on the day: a compromised CI action, a malicious package, a leaked token, an AI agent incident. Who does what, the first 30 minutes, scope, recovery and the controls that stop it next time |
 

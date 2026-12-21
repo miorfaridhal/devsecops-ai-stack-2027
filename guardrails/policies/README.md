@@ -16,7 +16,7 @@ Written in Kyverno's CEL policy types (`policies.kyverno.io/v1`). Kyverno 1.20 n
 
 All of them start in `Audit` mode: problems show up in policy reports but nothing is blocked. Read the reports, fix or grant exceptions, then switch `validationActions` to `[Deny]`. Policies also cover Deployments, StatefulSets, DaemonSets, Jobs and CronJobs, so problems show up when you apply the workload, not only when its pods fail to start.
 
-**Before you apply:** replace `your-org` in `restrict-image-registries.yaml` and `verify-image-provenance.yaml` with your registry and GitHub organisation.
+Before you apply them, swap `your-org` in `restrict-image-registries.yaml` and `verify-image-provenance.yaml` for your registry and GitHub organisation.
 
 **Tests:** `kyverno test guardrails/policies/kubernetes/tests` runs 19 checks against good and bad pods and deployments. All pass on the Kyverno 1.20 CLI. The provenance policy was checked against Kyverno's schema and loads and runs in the CLI, but checking a real signed image needs a cluster that can reach your registry and Sigstore: try it in `Audit` mode first.
 

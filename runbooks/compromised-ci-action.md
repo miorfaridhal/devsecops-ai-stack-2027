@@ -1,6 +1,6 @@
 # Runbook: compromised CI action
 
-**Use it when** an advisory, a vendor or your own monitoring says a GitHub Action (or another CI plugin) you use was hijacked: a maintainer account was taken over, or tags were moved to point at malicious code. In March 2026, attackers force-pushed 76 of 77 tags of `aquasecurity/trivy-action` so that pipelines using a tag ran code that stole CI secrets.
+Reach for this one when an advisory, a vendor or your own monitoring says a GitHub Action (or another CI plugin) you use was hijacked: a maintainer account was taken over, or tags were moved to point at malicious code. In March 2026, attackers force-pushed 76 of 77 tags of `aquasecurity/trivy-action` so that pipelines using a tag ran code that stole CI secrets.
 
 **Default severity:** SEV-2. Raise it to SEV-1 if any affected run had production or publishing secrets.
 

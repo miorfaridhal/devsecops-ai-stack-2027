@@ -1,6 +1,6 @@
 # Runbook: malicious package
 
-**Use it when** a dependency you use (directly or indirectly) was found to be malicious: a poisoned release, a typo-squat, a name an AI assistant made up that an attacker then registered, or a self-spreading worm like the 2025–26 Shai-Hulud waves on npm, which stole tokens from developer machines and CI and used them to publish more infected packages.
+Reach for this one when a dependency you use (directly or indirectly) was found to be malicious: a poisoned release, a typo-squat, a name an AI assistant made up that an attacker then registered, or a self-spreading worm like the 2025–26 Shai-Hulud waves on npm, which stole tokens from developer machines and CI and used them to publish more infected packages.
 
 **Default severity:** SEV-2. SEV-1 if the package ran in CI with publishing secrets or on machines with production access. SEV-3 if it's in a lockfile but never installed.
 

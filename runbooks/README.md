@@ -1,8 +1,8 @@
 # Incident runbooks
 
-What to do on the day, for the four incidents the [threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch) says are most likely for teams using AI in 2026–27. Each runbook is written so that someone who has never handled the incident can follow it under pressure.
+What to do on the day for the four incidents that the [threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch) says are most likely for teams using AI in 2026–27. I wrote them for whoever is on call and has never dealt with one of these before.
 
-| Runbook | Use it when | Threats it answers |
+| Runbook | When you'd need it | Threats it covers |
 |---|---|---|
 | [Compromised CI action](compromised-ci-action.md) | A GitHub Action (or other CI plugin) you use was hijacked or a tag was moved | Hijacked action tags, CI secret theft |
 | [Malicious package](malicious-package.md) | A dependency was poisoned, or a self-spreading worm hit npm or PyPI | Package worms, hallucinated package names, poisoned releases |

@@ -1,6 +1,6 @@
 # Runbook: AI agent incident
 
-**Use it when** an AI agent (a coding agent, a CI agent or an AI feature in your product) did something it shouldn't have: followed instructions hidden in an issue, document or web page; used a tool beyond its job; read or sent data it shouldn't; or an MCP server it uses changed its tools or descriptions to something malicious.
+Reach for this one when an AI agent (a coding agent, a CI agent or an AI feature in your product) did something it shouldn't have: followed instructions hidden in an issue, document or web page; used a tool beyond its job; read or sent data it shouldn't; or an MCP server it uses changed its tools or descriptions to something malicious.
 
 **Default severity:** SEV-2. SEV-1 if the agent touched secrets, customer data or production, or pushed code that shipped.
 

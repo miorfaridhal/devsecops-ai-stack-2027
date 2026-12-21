@@ -1,6 +1,6 @@
 # Guardrails
 
-Ready-to-copy guardrails for the [2027 stack](https://miorfaridhal.github.io/devsecops-ai-stack-2027/). The [sample pipelines](../pipeline/) check your code and builds; these files stop problems earlier, control what AI agents can do and test how your AI features hold up under attack.
+Guardrails from the [2027 stack](https://miorfaridhal.github.io/devsecops-ai-stack-2027/) that you can drop into your own repos. The [sample pipelines](../pipeline/) check your code and builds. These files catch problems earlier, keep AI agents in bounds, and test how your AI features stand up to an attack.
 
 | Folder | What's in it | Use it with |
 |---|---|---|

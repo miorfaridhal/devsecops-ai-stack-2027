@@ -1,6 +1,6 @@
 # Runbook: leaked token
 
-**Use it when** a token, API key, password or private key may have been exposed: committed to a repo, pasted into a ticket, chat or AI prompt, printed in a CI log, found on a compromised machine, or read by an AI agent that shouldn't have had it.
+Reach for this one when a token, API key, password or private key may have been exposed: committed to a repo, pasted into a ticket, chat or AI prompt, printed in a CI log, found on a compromised machine, or read by an AI agent that shouldn't have had it.
 
 **Default severity:** SEV-2. SEV-1 if the token reaches production, customer data or publishing rights, or if there are signs it was used.
 
