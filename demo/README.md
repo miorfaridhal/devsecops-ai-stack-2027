@@ -5,7 +5,7 @@ A tiny order-lookup service (Python, Flask) with a Dockerfile and Kubernetes man
 - **On `main`** the app is written safely, and every check passes.
 - **In the open pull request "demo: introduce vulnerabilities"** the same app gets the mistakes that AI assistants and busy people really make. Each check fails on the change that caused it. The pull request stays open and is never merged.
 
-**[See the pull request and its failing checks →](PR_LINK)**
+**[See the pull request and its failing checks →](https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1)**
 
 | Check | Tool | What the pull request introduces | Caught by |
 |---|---|---|---|

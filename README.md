@@ -2,7 +2,7 @@
 
 [![security](https://github.com/miorfaridhal/devsecops-ai-stack-2027/actions/workflows/security.yml/badge.svg)](https://github.com/miorfaridhal/devsecops-ai-stack-2027/actions/workflows/security.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/miorfaridhal/devsecops-ai-stack-2027/badge)](https://scorecard.dev/viewer/?uri=github.com/miorfaridhal/devsecops-ai-stack-2027)
 
-**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipelines](pipeline/)** · **[Guardrails](guardrails/)**
+**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipelines](pipeline/)** · **[Guardrails](guardrails/)** · **[Live demo PR](https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1)**
 
 AI now writes, reviews and fixes a large share of our code, and attackers use it too. This repo is my proposal for a DevSecOps stack that holds up in 2027. It has seven security layers, the tools I'd pick for each, a named owner and a pass/fail check for every control, and the attacks each layer is there to stop. It's vendor-neutral, and every layer has an open-source option, so a small team can run all of it.
 
@@ -41,6 +41,7 @@ On the site, each step comes with the reason behind it and what it looks like in
 | [Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html) | One-page summary; add `?mode=video` for a 27-second animated version |
 | [Sample pipelines](pipeline/) | Five ready-to-use GitHub Actions workflows (code scan, container build and sign, AI red-team, DAST, repo hardening) built on the open-source picks, with every action and image pinned. Copy the ones you need |
 | [Guardrails](guardrails/) | Ready-to-copy guardrails: rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents; pre-commit checks for developers; Kyverno and OPA policies for Kubernetes and Terraform; and a promptfoo red-team config for your LLM app |
+| [Demo](demo/) | A small app that passes every check on `main`, and an [open pull request](https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1) that adds real-world security bugs so you can watch Semgrep, OSV-Scanner, Checkov and Kyverno catch each one |
 
 ## The seven layers
 
