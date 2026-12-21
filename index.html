@@ -35,8 +35,8 @@ nav .wrap{display:flex;align-items:center;gap:6px;padding:8px max(3vw,16px);max-
 .links a:hover{background:#eef3fa;color:var(--ink)}
 .gh{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 @media(max-width:700px){.gh span{display:none}}
-.apx{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;margin-right:4px}
-.apx:hover{border-color:#c3d0e0;background:#f6f9fd}
+.apx{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:10px;background:linear-gradient(95deg,#ff6a13,#f0386b);color:#fff;text-decoration:none;font-weight:700;font-size:14px;margin-right:4px;box-shadow:0 6px 16px #f0386b38}
+.apx:hover{filter:brightness(1.06)}
 /* hero */
 #top{position:relative;padding-top:clamp(36px,5vw,72px);padding-bottom:clamp(24px,3vw,40px);overflow:hidden;
   background:radial-gradient(900px 600px at 95% -10%,#d6e7ff 0,#d6e7ff00 70%),radial-gradient(700px 500px at -10% 110%,#ffe4d1 0,#ffe4d100 70%),var(--bg)}
@@ -68,6 +68,22 @@ h1 em,.grad{font-style:normal;background:linear-gradient(95deg,#ff6a13 0,#f0386b
 .st .how{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line,#dde5ef);color:var(--ink);font-size:15.5px}
 .st .how b{display:block;font:700 12px/1 Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-bottom:6px}
 .startfoot{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px}
+.btn.tk{border-color:#ffc9a8;background:#fff6f0;color:#c2410c}
+.tkband{padding:clamp(34px,5vw,64px) max(4vw,16px);background:radial-gradient(900px 300px at 85% 0%,#f0386b33,transparent 60%),radial-gradient(700px 260px at 0% 100%,#2463eb40,transparent 60%),#0d1b2e;color:#dbe5f2}
+.tkin{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:center}
+@media(max-width:860px){.tkin{grid-template-columns:minmax(0,1fr)}}
+.tkkick{display:inline-block;font:700 13px Inter,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#ffb27d;margin-bottom:10px}
+.tkband h2{color:#fff;font-size:clamp(28px,3.4vw,42px)}
+.tkband p{font-size:17.5px;color:#b9c7da;max-width:60ch}
+.tkacts{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.tkgo{display:inline-flex;align-items:center;min-height:50px;padding:12px 22px;border-radius:13px;background:linear-gradient(95deg,#ff6a13,#f0386b);color:#fff;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 10px 26px #f0386b55}
+.tkgo:hover{transform:translateY(-1px)}
+.tkalt{display:inline-flex;align-items:center;min-height:50px;padding:12px 18px;border-radius:13px;border:1px solid #ffffff33;color:#fff;font-weight:600;text-decoration:none}
+.tkalt:hover{background:#ffffff12}
+.tkstats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tkstats li{padding:16px 18px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff1f}
+.tkstats b{display:block;font:800 38px/1 Outfit,sans-serif;color:#fff}
+.tkstats span{font-size:14.5px;color:#9fb0c6}
 .startfoot a{font-weight:600;text-decoration:none}
 /* explorer */
 #explore{padding-top:clamp(16px,2vw,28px)}
@@ -287,7 +303,7 @@ footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
 <nav aria-label="Sections"><div class="wrap">
   <a class="brand" href="#top"><i></i>DevSecOps 2027</a>
   <div class="links"><a href="#who">Where to start</a><a href="#explore">Explorer</a><a href="#gov">Governance</a><a href="#watch">Threat watch</a><a href="#flows">Hand-offs</a><a href="#matrix">Matrix</a><a href="#method">Scoring</a><a href="#threats">AI risks</a><a href="#roadmap">Roadmap</a></div>
-  <a class="apx" href="appendix.html">Appendix</a>
+  <a class="apx" href="toolkit.html">Toolkit</a>
   <a class="gh" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg><span>GitHub</span></a>
 </div></nav>
 
@@ -296,7 +312,7 @@ footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
     <p class="pill"><i></i>DevSecOps · planning for 2027</p>
     <h1>DevSecOps for the <em>AI era</em></h1>
     <p class="lead">AI now writes, reviews and fixes a lot of our code. This is the stack I'd put in place for 2027: seven layers, the tools for each, the controls around them, and the attacks each layer stops.</p>
-    <div class="cta"><a class="btn p" href="#explore">Explore the layers ↓</a><a class="btn" href="poster.html?mode=video">▶ Watch the video (27 s)</a><a class="btn" href="#who">Where to start</a></div>
+    <div class="cta"><a class="btn p" href="#explore">Explore the layers ↓</a><a class="btn" href="poster.html?mode=video">▶ Watch the video (27 s)</a><a class="btn tk" href="toolkit.html">Get the toolkit →</a></div>
   </div>
   <div class="kpis">
     <div class="kpi glass" style="--c1:#2463eb;--c2:#25c2d9"><b id="kTools">64</b><span id="kCats">tools scored in 18 categories</span></div>
@@ -311,7 +327,22 @@ footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
   <h2>Six steps I'd take first in 2027</h2>
   <p class="lead">One list for everyone, whether you approve the budget or write the pipeline. Each step says why it matters and what it looks like day to day. They're in the order I would take them.</p>
   <div class="start" id="start"></div>
-  <div class="startfoot"><a href="#roadmap">See the quarter-by-quarter plan →</a><a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/tree/main/pipeline" target="_blank" rel="noopener">Open the sample pipelines →</a><a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/tree/main/guardrails" target="_blank" rel="noopener">AI agent guardrails →</a></div>
+  <div class="startfoot"><a href="#roadmap">See the quarter-by-quarter plan →</a><a href="toolkit.html">Get the files for each step →</a></div>
+</div></section>
+
+<section class="tkband" aria-labelledby="tkh"><div class="wrap tkin">
+  <div>
+    <span class="tkkick">The toolkit</span>
+    <h2 id="tkh">Want to try this on your own repo?</h2>
+    <p>I've put the working files in one place. There are pipelines you can copy, guardrails for AI agents, policies for your cluster and cloud, runbooks for the bad days, and a demo where you can watch the checks catch real bugs.</p>
+    <div class="tkacts"><a class="tkgo" href="toolkit.html">Open the toolkit →</a><a class="tkalt" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1">See the live demo</a></div>
+  </div>
+  <ul class="tkstats">
+    <li><b>5</b><span>pipelines</span></li>
+    <li><b>6</b><span>guardrails</span></li>
+    <li><b>5</b><span>policies</span></li>
+    <li><b>4</b><span>runbooks</span></li>
+  </ul>
 </div></section>
 
 <section class="band" id="explore"><div class="wrap ex">
@@ -404,7 +435,7 @@ footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
   <h2>Get the files</h2>
   <div class="dl">
     <a class="p" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027">GitHub repository</a>
-    <a href="appendix.html">Appendix</a>
+    <a href="toolkit.html">Toolkit</a>
     <a href="poster.html">Poster</a>
     <a href="poster.html?mode=video">Video (27 s)</a>
     <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/tree/main/pipeline" target="_blank" rel="noopener">Sample pipelines</a>
