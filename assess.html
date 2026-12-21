@@ -74,13 +74,22 @@ footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
 /* questions */
 .layer{margin-bottom:34px}
+.team{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 22px;padding:12px 16px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh)}
+.team label{font-weight:700}
+.team select{min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid #cfd9e6;background:#f7f9fc;font:inherit;font-weight:600;max-width:100%}
+#teamN{color:var(--mute);font-size:14px}
 .layer>header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:12px;padding-left:12px;border-left:4px solid var(--c)}
 .layer>header h2{font-size:clamp(24px,2.6vw,32px);margin:0}
 .layer>header p{margin:0;color:var(--mute);font-size:15px}
 .q{border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px 18px;margin:0 0 10px;box-shadow:var(--sh)}
 .q legend{float:left;width:100%;padding:0;margin-bottom:4px}
-.q h3{font-size:18px;margin-bottom:4px}
-.q .pol{color:var(--soft);font-size:15.5px;margin:0 0 10px;clear:both}
+.q .ctl{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 55%,#0d1b2e);margin-bottom:6px}
+.q h3{font-size:19px;line-height:1.3;margin-bottom:10px}
+.who{clear:both;display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:5px 12px 5px 5px;border-radius:99px;background:#eef3fa;font-weight:700;font-size:14px}
+.who span{padding:3px 9px;border-radius:99px;background:#fff;color:var(--mute);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.how{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0 0 12px;font-size:14.5px}
+.how dt{font-weight:700;color:var(--ink)}.how dd{margin:0;color:var(--soft)}
+@media(max-width:560px){.how{grid-template-columns:minmax(0,1fr)}.how dt{margin-top:4px}}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts label{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid #cfd9e6;background:#f7f9fc;font-weight:600;font-size:14.5px;cursor:pointer;user-select:none}
 .opts input{position:absolute;opacity:0;width:1px;height:1px}
@@ -135,8 +144,8 @@ footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
 <header class="band" id="top"><div class="wrap hero">
   <span class="eyebrow">DevSecOps self-assessment</span>
   <h1>How ready is your team for <b>2027</b>?</h1>
-  <p class="lead">There's one question for each of the 31 controls in <a href="index.html">the stack</a>, grouped by its seven layers. Answer honestly, "partly" is a fine answer, and you'll get a score for each layer and the few things I'd fix first. It takes about ten minutes.</p>
-  <p class="fine">Your answers stay in this browser. Nothing is sent anywhere, and there's no sign-up. You can copy a link to share your results with your team.</p>
+  <p class="lead">There's one question for each of the 31 guardrails in <a href="index.html">the stack</a>, and each is something you can check rather than a matter of opinion. Every question says who should answer it, how to check, and where the guardrail lives, so you can hand sections to the right team.</p>
+  <p class="fine">Only pick "Yes, checked" if you've actually looked. "Partly" is a perfectly good answer. Your answers stay in this browser, nothing is sent anywhere, and you can copy a link to share the results with your team.</p>
   <a class="start" href="#questions">Start the questions ↓</a>
 </div></header>
 
@@ -163,7 +172,7 @@ footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
 (() => {
 const S = window.STACK;
 const KEY = 'devsecops2027-assess-v1';
-const CHOICES = [['y','Yes'],['p','Partly'],['n','Not yet'],['x','Not relevant']];
+const CHOICES = [['y','Yes, checked'],['p','Partly'],['n','No'],['x','Not for us']];
 const VALUE = { y: 1, p: 0.5, n: 0 };
 const T = 'toolkit.html';
 // Files in this repo that help with a control
@@ -215,24 +224,33 @@ else { try { const saved = localStorage.getItem(KEY); if (saved && saved.length 
 const save = () => { if (shared) return; try { localStorage.setItem(KEY, answers); } catch (e) {} };
 
 // questions
-document.getElementById('questions').innerHTML = S.LAYERS.map(l => {
+const owners = [...new Set(controls.map(c => c.owner))].sort();
+const teamBar = `<div class="team"><label for="team">Show questions for</label><select id="team"><option value="">Everyone (all ${N})</option>${owners.map(o => `<option>${esc(o)}</option>`).join('')}</select><span id="teamN"></span></div>`;
+document.getElementById('questions').innerHTML = teamBar + S.LAYERS.map(l => {
   const qs = controls.map((c, i) => [c, i]).filter(([c]) => c.layer.id === l.id);
   return `<section class="layer" style="--c:${l.color}" aria-labelledby="L-${l.id}">
     <header><h2 id="L-${l.id}">${esc(l.name)}</h2><p>${esc(l.goal)}</p></header>
     ${qs.map(([c, i]) => {
       const help = HELP[c.name];
-      return `<fieldset class="q" id="q-${slug(c.name)}">
-        <legend><h3>${esc(c.name)}</h3></legend>
-        <p class="pol">${esc(c.policy)}.</p>
-        <div class="opts" role="radiogroup" aria-label="Is this true for you today?">
+      return `<fieldset class="q" id="q-${slug(c.name)}" data-owner="${esc(c.owner)}">
+        <legend><span class="ctl">${esc(c.name)}</span><h3>${esc(c.ask)}</h3></legend>
+        <p class="who"><span>Who should answer</span>${esc(c.owner)}</p>
+        <dl class="how"><dt>How to check</dt><dd>${esc(c.check)}</dd><dt>Where it's enforced</dt><dd>${esc(c.where)}</dd></dl>
+        <div class="opts" role="radiogroup" aria-label="${esc(c.ask)}">
           ${CHOICES.map(([v, t]) => `<label><input type="radio" name="c${i}" value="${v}"${answers[i] === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}
         </div>
-        <div class="qmeta"><span>Usually owned by: ${esc(c.owner)}</span>${help ? `<a href="${help[0]}">Files that help: ${esc(help[1])} →</a>` : ''}</div>
+        ${help ? `<div class="qmeta"><a href="${help[0]}">Files that help: ${esc(help[1])} →</a></div>` : ''}
       </fieldset>`;
     }).join('')}
   </section>`;
 }).join('');
 
+document.getElementById('team').addEventListener('change', e => {
+  const t = e.target.value; let shown = 0;
+  document.querySelectorAll('#questions .q').forEach(q => { const on = !t || q.dataset.owner === t; q.hidden = !on; if (on) shown++; });
+  document.querySelectorAll('#questions .layer').forEach(s => { s.hidden = !s.querySelector('.q:not([hidden])'); });
+  document.getElementById('teamN').textContent = t ? `${shown} question${shown === 1 ? '' : 's'} for ${t}` : '';
+});
 document.getElementById('questions').addEventListener('change', e => {
   const m = e.target.name && e.target.name.match(/^c(\d+)$/);
   if (!m) return;
@@ -260,7 +278,7 @@ function render() {
   const gaps = controls.map((c, i) => ({ c, a: answers[i] })).filter(g => g.a === 'n' || g.a === 'p')
     .sort((A, B) => (A.a === B.a ? 0 : A.a === 'n' ? -1 : 1) || rank(A.c.name) - rank(B.c.name)).slice(0, 3);
 
-  const parts = r => [r.y && `${r.y} yes`, r.p && `${r.p} partly`, r.n && `${r.n} not yet`, r.x && `${r.x} not relevant`].filter(Boolean).join(' · ');
+  const parts = r => [r.y && `${r.y} yes`, r.p && `${r.p} partly`, r.n && `${r.n} no`, r.x && `${r.x} not for us`].filter(Boolean).join(' · ');
   document.getElementById('results').innerHTML = `
     <div class="shared${shared ? ' on' : ''}">You're looking at results someone shared with you. Change any answer to make it your own.</div>
     <h2>Your results</h2>
@@ -271,14 +289,14 @@ function render() {
          <p class="advice">${tier[2]}</p>`}
     <ul class="meters" aria-label="Score by layer">
       ${per.map(r => `<li class="${r.pct === null ? 'none' : ''}">
-        <div class="row"><span>${esc(r.l.name)}</span><span>${r.pct === null ? (r.x ? 'Not relevant' : 'Not answered') : r.pct + '%'}</span></div>
+        <div class="row"><span>${esc(r.l.name)}</span><span>${r.pct === null ? (r.x ? 'Not for us' : 'Not answered') : r.pct + '%'}</span></div>
         <div class="meter" role="img" aria-label="${esc(r.l.name)}: ${r.pct === null ? 'not answered' : r.pct + ' percent'}"><i style="width:${r.pct || 0}%"></i></div>
         <small>${r.scored || r.x ? parts(r) : `${r.total} questions`}</small>
       </li>`).join('')}
     </ul>
     ${gaps.length ? `<div class="todo"><h3>What I'd fix first</h3><ol>${gaps.map(g => {
         const help = HELP[g.c.name];
-        return `<li><a href="#q-${slug(g.c.name)}">${esc(g.c.name)}</a> <span>(${g.a === 'n' ? 'not yet' : 'partly'})</span>${help ? `<br><a href="${help[0]}">${esc(help[1])} →</a>` : ''}</li>`;
+        return `<li><a href="#q-${slug(g.c.name)}">${esc(g.c.name)}</a> <span>(${g.a === 'n' ? 'no' : 'partly'}, ask ${esc(g.c.owner)})</span>${help ? `<br><a href="${help[0]}">${esc(help[1])} →</a>` : ''}</li>`;
       }).join('')}</ol></div>` : ''}
     <div class="acts">
       <button class="pri" type="button" id="copy"${answered ? '' : ' disabled'}>Copy a link to my results</button>

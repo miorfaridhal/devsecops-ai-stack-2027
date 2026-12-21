@@ -163,7 +163,7 @@ const S = window.STACK;
 const FW = [['ssdf', 'NIST SSDF', /^SSDF/], ['cra', 'EU CRA', /^CRA/], ['iso27', 'ISO/IEC 27001', /27001/], ['iso42', 'ISO/IEC 42001', /42001/], ['other', 'Other', /./]];
 const fwOf = x => FW.find(f => f[2].test(x))[0];
 const NAME = Object.fromEntries(FW.map(f => [f[0], f[1]]));
-const STATUS = { y: 'Yes', p: 'Partly', n: 'Not yet', x: 'Not relevant' };
+const STATUS = { y: 'Yes', p: 'Partly', n: 'No', x: 'Not for us' };
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 const natural = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
