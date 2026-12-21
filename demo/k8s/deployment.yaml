@@ -1,5 +1,4 @@
-# Safe deployment for the demo app: passes the Kyverno policies in guardrails/policies/kubernetes
-# and Checkov's Kubernetes checks.
+# DEMO BUG: see the comments below. This manifest is never applied.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,63 +16,11 @@ spec:
       labels:
         app: orders
     spec:
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 10001
-        seccompProfile:
-          type: RuntimeDefault
+      hostNetwork: true                            # DEMO BUG: shares the node's network
       containers:
         - name: orders
-          image: ghcr.io/your-org/orders:1.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
-          imagePullPolicy: Always
+          image: docker.io/someone/orders:latest   # DEMO BUG: unapproved registry, no digest
           ports:
             - containerPort: 8080
           securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: [ALL]
-          resources:
-            requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              cpu: 500m
-              memory: 256Mi
-          livenessProbe:
-            httpGet:
-              path: /healthz
-              port: 8080
-          readinessProbe:
-            httpGet:
-              path: /healthz
-              port: 8080
-          volumeMounts:
-            - name: data
-              mountPath: /data
-      volumes:
-        - name: data
-          emptyDir: {}
----
-# Only traffic to the app port comes in; only DNS goes out.
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: orders
-  namespace: demo
-spec:
-  podSelector:
-    matchLabels:
-      app: orders
-  policyTypes: [Ingress, Egress]
-  ingress:
-    - ports:
-        - protocol: TCP
-          port: 8080
-  egress:
-    - ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
+            privileged: true                       # DEMO BUG: full access to the node
