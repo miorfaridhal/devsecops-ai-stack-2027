@@ -1,0 +1,4 @@
+# Python 3.10 to 3.12. LLM Guard pulls in PyTorch, which is large.
+# On a machine without a GPU, install the CPU build of torch first to save a few GB:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+llm-guard==0.3.16

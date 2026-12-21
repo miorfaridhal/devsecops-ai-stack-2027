@@ -51,6 +51,8 @@ nav .wrap{display:flex;align-items:center;gap:6px;padding:8px max(3vw,16px);max-
 .links a:hover{background:#eef3fa;color:var(--ink)}
 .gh{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 @media(max-width:700px){.gh span{display:none}}
+@media(max-width:1240px){nav .wrap{flex-wrap:wrap;row-gap:2px;padding-bottom:2px}.brand{margin-right:auto}.links{order:3;flex:1 0 100%;scroll-snap-type:x proximity}.links a{scroll-snap-align:start}.links.more{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}}
+@media(max-width:400px){nav .wrap{padding-inline:12px;gap:5px}.brand{font-size:16px;gap:7px}.brand i{width:22px;height:22px}.apx,.gh{padding:8px 11px}.apx{margin-right:0}}
 .apx{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:10px;background:linear-gradient(95deg,#ff6a13,#f0386b);color:#fff;text-decoration:none;font-weight:700;font-size:14px;margin-right:4px;box-shadow:0 6px 16px #f0386b38}
 .apx:hover{filter:brightness(1.06)}
 /* hero */
@@ -350,12 +352,12 @@ footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
   <div>
     <span class="tkkick">The toolkit</span>
     <h2 id="tkh">Want to try this on your own repo?</h2>
-    <p>I've put the working files in one place. There are pipelines you can copy, guardrails for AI agents, policies for your cluster and cloud, runbooks for the bad days, and a demo where you can watch the checks catch real bugs.</p>
+    <p>I've put the working files in one place. There are pipelines you can copy, guardrails for AI agents and LLM apps, policies for your cluster and cloud, runbooks for the bad days, and a demo where you can watch the checks catch real bugs.</p>
     <div class="tkacts"><a class="tkgo" href="toolkit.html">Open the toolkit →</a><a class="tkalt" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1">See the live demo</a></div>
   </div>
   <ul class="tkstats">
     <li><b>5</b><span>pipelines</span></li>
-    <li><b>6</b><span>guardrails</span></li>
+    <li><b>8</b><span>guardrails</span></li>
     <li><b>5</b><span>policies</span></li>
     <li><b>4</b><span>runbooks</span></li>
   </ul>
@@ -723,5 +725,6 @@ import { createScene } from "./assets/scene3d.js";
   $("road").innerHTML = road.map(q => `<div class="q" style="--c:${q.c}"><span class="when">${q.when}</span><h3>${q.name}</h3><ul>${q.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
 }
 </script>
+<script>(()=>{const l=document.querySelector("nav .links");if(!l)return;const f=()=>l.classList.toggle("more",l.scrollLeft+l.clientWidth<l.scrollWidth-4);const n=l.closest("nav"),g=()=>{f();document.documentElement.style.scrollPaddingTop=n.offsetHeight+14+"px"};l.addEventListener("scroll",f,{passive:true});addEventListener("resize",g);g()})()</script>
 </body>
 </html>

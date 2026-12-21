@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <title>DevSecOps Toolkit: Pipelines, AI Agent Guardrails and Runbooks</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Free DevSecOps files to reuse: GitHub Actions security pipelines, AI coding agent guardrails, Kyverno and OPA policies, a live demo and incident runbooks.">
+<meta name="description" content="Free DevSecOps files: GitHub Actions security pipelines, AI agent and runtime LLM guardrails, Kyverno and OPA policies, a live demo and incident runbooks.">
 <link rel="canonical" href="https://miorfaridhal.github.io/devsecops-ai-stack-2027/toolkit.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DevSecOps for the AI Era">
 <meta property="og:title" content="DevSecOps Toolkit: Pipelines, AI Agent Guardrails and Runbooks">
-<meta property="og:description" content="Free DevSecOps files to reuse: GitHub Actions security pipelines, AI coding agent guardrails, Kyverno and OPA policies, a live demo and incident runbooks.">
+<meta property="og:description" content="Free DevSecOps files: GitHub Actions security pipelines, AI agent and runtime LLM guardrails, Kyverno and OPA policies, a live demo and incident runbooks.">
 <meta property="og:url" content="https://miorfaridhal.github.io/devsecops-ai-stack-2027/toolkit.html">
 <meta property="og:image" content="https://miorfaridhal.github.io/devsecops-ai-stack-2027/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -17,9 +17,9 @@
 <meta property="og:image:alt" content="DevSecOps for the AI era: a 3D tower of seven security layers with the tools for each">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DevSecOps Toolkit: Pipelines, AI Agent Guardrails and Runbooks">
-<meta name="twitter:description" content="Free DevSecOps files to reuse: GitHub Actions security pipelines, AI coding agent guardrails, Kyverno and OPA policies, a live demo and incident runbooks.">
+<meta name="twitter:description" content="Free DevSecOps files: GitHub Actions security pipelines, AI agent and runtime LLM guardrails, Kyverno and OPA policies, a live demo and incident runbooks.">
 <meta name="twitter:image" content="https://miorfaridhal.github.io/devsecops-ai-stack-2027/assets/og-image.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "DevSecOps Toolkit: Pipelines, AI Agent Guardrails and Runbooks", "description": "Free DevSecOps files to reuse: GitHub Actions security pipelines, AI coding agent guardrails, Kyverno and OPA policies, a live demo and incident runbooks.", "url": "https://miorfaridhal.github.io/devsecops-ai-stack-2027/toolkit.html", "image": "https://miorfaridhal.github.io/devsecops-ai-stack-2027/assets/og-image.png", "author": {"@type": "Person", "name": "miorfaridhal", "url": "https://github.com/miorfaridhal"}, "inLanguage": "en", "keywords": "GitHub Actions security, DevSecOps pipeline, AI coding agent guardrails, Claude Code security, Kyverno policies, OPA Conftest Terraform, incident response runbook", "dateModified": "2026-12-21", "isPartOf": {"@type": "WebSite", "name": "DevSecOps for the AI Era", "url": "https://miorfaridhal.github.io/devsecops-ai-stack-2027/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "DevSecOps Toolkit: Pipelines, AI Agent Guardrails and Runbooks", "description": "Free DevSecOps files: GitHub Actions security pipelines, AI agent and runtime LLM guardrails, Kyverno and OPA policies, a live demo and incident runbooks.", "url": "https://miorfaridhal.github.io/devsecops-ai-stack-2027/toolkit.html", "image": "https://miorfaridhal.github.io/devsecops-ai-stack-2027/assets/og-image.png", "author": {"@type": "Person", "name": "miorfaridhal", "url": "https://github.com/miorfaridhal"}, "inLanguage": "en", "keywords": "GitHub Actions security, DevSecOps pipeline, AI coding agent guardrails, Claude Code security, runtime LLM guardrails, NeMo Guardrails, LLM Guard, Kyverno policies, OPA Conftest Terraform, incident response runbook", "dateModified": "2026-12-21", "isPartOf": {"@type": "WebSite", "name": "DevSecOps for the AI Era", "url": "https://miorfaridhal.github.io/devsecops-ai-stack-2027/"}}</script>
 <link rel="stylesheet" href="assets/fonts.css">
 <style>
 
@@ -52,6 +52,8 @@ nav .wrap{display:flex;align-items:center;gap:6px;padding:8px max(4vw,16px)}
 .links a:hover{background:#eef3fa;color:var(--ink)}
 .gh{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 @media(max-width:700px){.gh span{display:none}}
+@media(max-width:1080px){nav .wrap{flex-wrap:wrap;row-gap:2px;padding-bottom:2px}.brand{margin-right:auto}.links{order:3;flex:1 0 100%;scroll-snap-type:x proximity}.links a{scroll-snap-align:start}.links.more{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}}
+@media(max-width:400px){nav .wrap{padding-inline:12px;gap:5px}.brand{font-size:16px;gap:7px}.brand i{width:22px;height:22px}.apx,.gh{padding:8px 11px}.apx{margin-right:0}}
 footer{background:#0d1b2e;color:#c9d6e6}
 footer h2{color:#fff}
 footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
@@ -177,14 +179,16 @@ const SEC=[
   ['DAST','04-dast.yml','Runs an OWASP ZAP scan against your staging site every night.','Nightly','A staging URL',B+'pipeline/04-dast.yml'],
   ['Repo hardening','05-repo-hardening.yml','Checks your workflow files with zizmor and gives the repo an OpenSSF Scorecard rating.','Push, weekly','No setup',B+'pipeline/05-repo-hardening.yml']],
   note:'They share the same habits. Jobs get no permissions they don\'t need, every action is pinned to a commit and every image to a digest, and Harden-Runner keeps an eye on outbound traffic. zizmor and actionlint check them on every push. <a href="'+T+'pipeline">Setup notes →</a>'},
- {id:'guardrails',c:'#ff6a13',kick:'AI agents and developers',h:'Guardrails',lead:'Coding agents are quick and genuinely useful, but they do what they\'re told, sometimes by the wrong person. These files put limits around them, add checks on the developer\'s laptop, and test your AI features the way an attacker would.',all:T+'guardrails',cards:[
+ {id:'guardrails',c:'#ff6a13',kick:'AI agents and developers',h:'Guardrails',lead:'Coding agents are quick and genuinely useful, but they do what they\'re told, sometimes by the wrong person. These files put limits around them, add checks on the developer\'s laptop, test your AI features the way an attacker would, and guard them once they\'re live.',all:T+'guardrails',cards:[
   ['Agent rules','AGENTS.md','The security rules I\'d give any new team member, written for AI agents. It covers secrets, packages and CI settings, and why text in an issue is never an order.','Copilot, Cursor, Codex, Claude Code','Goes in the repo root',B+'guardrails/ai-agents/AGENTS.md'],
   ['Agent permissions','.claude/settings.json','Claude Code can\'t read secrets, pipe in scripts, use sudo, publish or force-push. It has to ask before pushing, installing or touching infrastructure.','Claude Code','Adjust the allow list',B+'guardrails/ai-agents/.claude/settings.json'],
   ['Pre-action hook','guard.sh','A small script that looks at every command and file edit before it happens. It stops the dangerous ones and catches secrets on their way into code. I tested it against 28 cases.','Claude Code','bash and jq',B+'guardrails/ai-agents/.claude/hooks/guard.sh'],
   ['MCP allowlist','.mcp.json','Only one MCP server is allowed. It\'s GitHub, read-only, limited to three toolsets and pinned to an exact image.','Claude Code','A read-only token',B+'guardrails/ai-agents/.mcp.json'],
   ['Pre-commit checks','.pre-commit-config.yaml','gitleaks, Semgrep, Checkov and zizmor run each time you commit, so most problems never leave your laptop.','Developer machines','pre-commit',B+'guardrails/pre-commit/.pre-commit-config.yaml'],
-  ['Red-team config','promptfooconfig.yaml','A ready-made promptfoo setup with 17 kinds of attack and 5 ways of disguising them, lined up with the OWASP LLM and Agentic Top 10.','Pipeline 03','Your app\'s URL',B+'guardrails/ai-redteam/promptfooconfig.yaml']],
-  note:'Why so many layers? An agent can be talked out of its instructions. Permissions, the hook and a human reviewer don\'t care what it was told. <a href="'+T+'guardrails/ai-agents">More on the agent guardrails →</a>'},
+  ['Red-team config','promptfooconfig.yaml','A ready-made promptfoo setup with 17 kinds of attack and 5 ways of disguising them, lined up with the OWASP LLM and Agentic Top 10.','Pipeline 03','Your app\'s URL',B+'guardrails/ai-redteam/promptfooconfig.yaml'],
+  ['Runtime rails','config.yml','A NeMo Guardrails setup that checks every message going in and out of your AI assistant. It stops jailbreaks and pasted keys, masks personal data, and blocks code or SQL slipping out in replies. Nine tests come with it.','Live LLM apps','Python 3.11 or 3.12',B+'guardrails/llm-runtime/nemo-guardrails/config/config.yml'],
+  ['Runtime scanners','guard.py','The same idea in plain Python with LLM Guard. Two functions wrap your model call, and a canary string tells you if your system prompt ever leaks.','Live LLM apps','Python 3.10 to 3.12',B+'guardrails/llm-runtime/llm-guard/guard.py']],
+  note:'Why so many layers? An agent can be talked out of its instructions. Permissions, the hook and a human reviewer don\'t care what it was told. <a href="'+T+'guardrails/ai-agents">More on the agent guardrails →</a> <a href="'+T+'guardrails/llm-runtime">Runtime guardrails guide →</a>'},
  {id:'policies',c:'#0f9f8f',kick:'Policy as code',h:'Policies',lead:'Rules for your cloud and your cluster that a machine enforces, so nobody has to remember them. Each one comes with tests.',all:T+'guardrails/policies',cards:[
   ['Images pinned by digest','require-image-digest.yaml','Turns away any image that isn\'t pinned by digest, so a moved tag can\'t quietly swap the code.','Kyverno 1.20','Start in audit mode',B+'guardrails/policies/kubernetes/require-image-digest.yaml'],
   ['Approved registries','restrict-image-registries.yaml','Only lets in images from registries you\'ve approved.','Kyverno 1.20','Needs your registry list',B+'guardrails/policies/kubernetes/restrict-image-registries.yaml'],
@@ -209,7 +213,7 @@ const FLOW=[
  ['Pull request','Before the merge','#3a8dde',[['01 Code scan',B+'pipeline/01-code-scan.yml'],['03 AI red-team',B+'pipeline/03-ai-redteam.yml'],['05 Repo hardening',B+'pipeline/05-repo-hardening.yml'],['Live demo','#demo']]],
  ['Build','Before release','#0f9f8f',[['02 Build and sign',B+'pipeline/02-container-build-sign.yml'],['Terraform checks',B+'guardrails/policies/terraform/terraform.rego']]],
  ['Deploy','Before it runs','#8bb83f',[['Kubernetes policies','#policies'],['04 DAST on staging',B+'pipeline/04-dast.yml']]],
- ['Run','When it goes wrong','#d4377a',[['Incident runbooks','#runbooks']]]];
+ ['Run','In production','#d4377a',[['Runtime guardrails',T+'guardrails/llm-runtime'],['Incident runbooks','#runbooks']]]];
 const DEMO=[
  ['Code','Semgrep','SQL and a shell command built from user input, unsafe YAML loading, the Flask debugger on'],
  ['Dependencies','OSV-Scanner','Old PyYAML, requests and Jinja2 with published vulnerabilities'],
@@ -221,7 +225,7 @@ const ORDER=[
  ['Agent guardrails','Put the rules, permissions and hook in place before your agents get any more access.'],
  ['Pipeline 02','Sign what you build and keep an SBOM. When the next bad package hits, you\'ll know within minutes whether you shipped it.'],
  ['Policies, in audit mode','Turn on the Kyverno and Terraform policies, watch the reports for a few weeks, then start enforcing.'],
- ['Pipelines 03 and 04, and the runbooks','Red-team your AI features, scan staging, and walk the team through one runbook every quarter.']];
+ ['Pipelines 03 and 04, runtime guardrails and the runbooks','Red-team your AI features, put runtime guardrails in front of them, scan staging, and walk the team through one runbook every quarter.']];
 const esc=s=>s;
 document.getElementById('jump').innerHTML=[...SEC,{id:'demo',c:'#e2384a',h:'Live demo'},...SEC2].map(s=>`<a href="#${s.id}" style="--c:${s.c}"><i></i>${s.h}</a>`).join('');
 document.getElementById('flow').innerHTML=FLOW.map(([h,s,c,items])=>`<div class="stage" style="--c:${c}"><h3>${h}</h3><small>${s}</small><ul>${items.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('')}</ul></div>`).join('');
@@ -231,5 +235,6 @@ document.getElementById('sections2').innerHTML=SEC2.map((s,i)=>sec(s,i+1)).join(
 document.getElementById('demoRows').innerHTML=DEMO.map(([k,t,d])=>`<tr><td>${k}<br><small style="font-weight:500;color:var(--mute)">${t}</small></td><td>${d}</td><td><span class="res ok">✓ passes</span></td><td><span class="res no">✕ fails</span></td></tr>`).join('');
 document.getElementById('orderList').innerHTML=ORDER.map(([h,p])=>`<li><h4>${h}</h4><p>${p}</p></li>`).join('');
 </script>
+<script>(()=>{const l=document.querySelector("nav .links");if(!l)return;const f=()=>l.classList.toggle("more",l.scrollLeft+l.clientWidth<l.scrollWidth-4);const n=l.closest("nav"),g=()=>{f();document.documentElement.style.scrollPaddingTop=n.offsetHeight+14+"px"};l.addEventListener("scroll",f,{passive:true});addEventListener("resize",g);g()})()</script>
 </body>
 </html>

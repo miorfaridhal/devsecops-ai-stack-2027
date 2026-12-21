@@ -1,0 +1,54 @@
+# NeMo Guardrails config for a customer-facing AI assistant.
+# Tested with nemoguardrails 0.25.0. See ../README.md for the reasoning.
+
+models:
+  # The model that answers your users. Swap in your own provider and model.
+  - type: main
+    engine: openai
+    model: gpt-4o-mini
+
+# No dialog flows here: the rails wrap your model, they don't script the conversation.
+passthrough: true
+
+rails:
+  input:
+    flows:
+      - regex check input            # cheap, runs first: secrets pasted into the chat
+      - mask sensitive data on input # personal data never reaches the model
+      - self check input             # an LLM judge for jailbreaks and prompt injection
+
+  retrieval:
+    flows:
+      - mask sensitive data on retrieval # documents from RAG get the same treatment
+
+  output:
+    flows:
+      - injection detection           # code, SQL, template and XSS payloads in the answer
+      - regex check output            # secrets the model might repeat back
+      - self check output             # an LLM judge for leaks and policy breaks
+      - mask sensitive data on output
+
+  config:
+    regex_detection:
+      input:
+        patterns: &secret_patterns
+          - "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+          - "\\b(AKIA|ASIA)[0-9A-Z]{16}\\b"                  # AWS access key ID
+          - "\\bgh[pousr]_[A-Za-z0-9]{36,}\\b"               # GitHub token
+          - "\\bgithub_pat_[A-Za-z0-9_]{60,}\\b"             # GitHub fine-grained token
+          - "\\bsk-(proj-|ant-)?[A-Za-z0-9_-]{20,}\\b"      # OpenAI / Anthropic style keys
+          - "\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b"             # Slack token
+      output:
+        patterns: *secret_patterns
+
+    sensitive_data_detection:
+      input:
+        entities: &pii [EMAIL_ADDRESS, PHONE_NUMBER, CREDIT_CARD, IBAN_CODE, IP_ADDRESS, US_SSN]
+      retrieval:
+        entities: *pii
+      output:
+        entities: *pii
+
+    injection_detection:
+      injections: [code, sqli, template, xss]
+      action: reject
