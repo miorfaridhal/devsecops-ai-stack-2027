@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Appendix: the toolkit · DevSecOps for the AI era</title>
+<meta name="description" content="Everything in the DevSecOps 2027 repo you can copy and run: sample pipelines, AI agent guardrails, policies, a live demo and incident runbooks.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+
+:root{color-scheme:light;--ink:#0d1b2e;--soft:#4a5d75;--mute:#6f819a;--line:#e1e8f1;--bg:#f5f8fc;--blue:#2463eb;--acc:#ff6a13;--red:#e2384a;--ok:#0b8a60;
+  --sh:0 1px 0 #fff inset,0 14px 36px #1b335014,0 2px 6px #1b33500d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+h1,h2,h3,h4{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,3.6vw,46px);font-weight:800;letter-spacing:-.5px;margin-bottom:12px}
+h3{font-size:21px;font-weight:700}
+p{margin:0 0 12px}
+button{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto}
+.band{padding:clamp(40px,6vw,96px) max(4vw,16px)}
+.band.alt{background:#fff;border-block:1px solid var(--line)}
+.lead{color:var(--soft);font-size:18px;max-width:68ch}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter,sans-serif;color:var(--c,var(--blue));background:color-mix(in srgb,var(--c,var(--blue)) 10%,#fff);border:1px solid color-mix(in srgb,var(--c,var(--blue)) 22%,#fff);padding:5px 12px;border-radius:99px;margin-bottom:14px}
+.glass{background:#ffffffd9;border:1px solid #fff;box-shadow:var(--sh);border-radius:20px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter,sans-serif;color:var(--c,var(--blue));background:color-mix(in srgb,var(--c,var(--blue)) 10%,#fff);border:1px solid color-mix(in srgb,var(--c,var(--blue)) 22%,#fff);padding:5px 12px;border-radius:99px;margin-bottom:14px}
+.glass{background:#ffffffd9;border:1px solid #fff;box-shadow:var(--sh);border-radius:20px}
+nav{position:sticky;top:0;z-index:20;background:#ffffffcc;backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:6px;padding:8px max(4vw,16px)}
+.brand{display:flex;align-items:center;gap:9px;font:800 18px Outfit,sans-serif;color:var(--ink);text-decoration:none;margin-right:10px;white-space:nowrap}
+.brand i{width:24px;height:24px;border-radius:7px;background:conic-gradient(from 200deg,#5b7cfa,#25c2d9,#8bd46a,#ff7a1a,#f25f8c,#5b7cfa);box-shadow:0 4px 12px #2463eb33}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.links a{flex:none;color:var(--soft);text-decoration:none;font-weight:500;font-size:15px;padding:9px 10px;border-radius:9px}
+.links a:hover{background:#eef3fa;color:var(--ink)}
+.gh{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+@media(max-width:700px){.gh span{display:none}}
+footer{background:#0d1b2e;color:#c9d6e6}
+footer h2{color:#fff}
+footer p{color:#9fb0c6;font-size:14px;max-width:80ch}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.dl a{min-height:46px;display:inline-flex;align-items:center;padding:10px 16px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff26;color:#fff;font-weight:600;text-decoration:none}
+.dl a.p{background:linear-gradient(95deg,#ff6a13,#f0386b);border:0}
+.hero h1{font-size:clamp(40px,5.4vw,68px);font-weight:800;letter-spacing:-1.2px;margin:6px 0 16px}
+.hero h1 b{background:linear-gradient(95deg,#ff6a13,#f0386b 55%,#8a5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.jump a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+.jump a i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+/* where each piece runs */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:28px;position:relative}
+.stage{padding:18px 16px 16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);position:relative}
+.stage h3{font-size:18px;margin-bottom:4px}
+.stage small{display:block;color:var(--mute);font-size:13px;margin-bottom:10px}
+.stage ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stage li a{display:block;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);padding:6px 9px;border-radius:9px;background:color-mix(in srgb,var(--c) 9%,#fff);border-left:3px solid var(--c)}
+.stage li a:hover{background:color-mix(in srgb,var(--c) 16%,#fff)}
+.stage:not(:last-child)::after{content:"";position:absolute;right:-12px;top:34px;width:12px;height:2px;background:#c3d0e0}
+.across{margin-top:12px;padding:14px 18px;border-radius:16px;background:linear-gradient(90deg,#fff4ec,#fff);border:1px dashed #ffb27d;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px}
+.across b{font-family:Outfit,sans-serif;font-size:17px}
+@media(max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.stage::after{display:none}}
+@media(max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
+/* sections */
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.sec>div:first-child{position:sticky;top:90px}
+@media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}.sec>div:first-child{position:static}}
+.eyebrow{--c:var(--sc)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-top:4px solid var(--sc)}
+.card h4{font-size:18px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline}
+.card h4 code{font:500 12.5px ui-monospace,Menlo,monospace;color:var(--mute);overflow-wrap:anywhere}
+.card p{color:var(--soft);font-size:15px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.meta span{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#f1f5fa;color:var(--soft)}
+.meta span.need{background:color-mix(in srgb,var(--sc) 10%,#fff);color:color-mix(in srgb,var(--sc) 80%,#000)}
+.card a.go{font-weight:600;font-size:14px;text-decoration:none}
+.note{margin-top:14px;font-size:14.5px;color:var(--soft);padding:12px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+/* demo table */
+table.demo{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh);font-size:15px}
+.demo th,.demo td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.demo th{font:600 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;background:#f8fafd}
+.demo td:first-child{font-weight:700;white-space:nowrap}
+.res{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:13px;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.res.ok{background:#e6f6ef;color:var(--ok)}.res.no{background:#fdecee;color:var(--red)}
+@media(max-width:640px){.demo thead{display:none}.demo tr{display:grid;border-bottom:1px solid var(--line);padding:8px 0}.demo td{border:0;padding:3px 14px}}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600}
+/* order */
+ol.order{counter-reset:o;list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){ol.order{grid-template-columns:minmax(0,1fr)}}
+ol.order li{counter-increment:o;padding:18px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh)}
+ol.order li::before{content:counter(o,decimal-leading-zero);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;font:700 14px Outfit,sans-serif;margin-bottom:10px}
+ol.order h4{font-size:17px;margin-bottom:6px}
+ol.order p{font-size:14.5px;color:var(--soft);margin:0}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap">
+  <a class="brand" href="index.html"><i></i>DevSecOps 2027</a>
+  <div class="links"><a href="index.html">The stack</a><a href="#map">Map</a><a href="#pipelines">Pipelines</a><a href="#guardrails">Guardrails</a><a href="#policies">Policies</a><a href="#demo">Demo</a><a href="#runbooks">Runbooks</a><a href="#order">Where to begin</a></div>
+  <a class="gh" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg><span>GitHub</span></a>
+</div></nav>
+
+<header class="band" id="top"><div class="wrap hero">
+  <span class="eyebrow">Appendix</span>
+  <h1>The toolkit: <b>copy it, run it</b></h1>
+  <p class="lead">The <a href="index.html">stack</a> says what to run and why. This page lists everything in the repo you can put to work today: ready-to-use pipelines, guardrails for AI agents, policies, a live demo that shows the checks catching real bugs, and runbooks for the day something goes wrong. Every file is free to copy, and every action and image in it is pinned.</p>
+  <div class="jump" id="jump"></div>
+</div></header>
+
+<section class="band alt" id="map"><div class="wrap">
+  <span class="eyebrow">How it fits together</span>
+  <h2>Where each piece runs</h2>
+  <p class="lead">From a developer's laptop to production, each stage has its own checks. If one misses a problem, the next one gets a second chance at it.</p>
+  <div class="flow" id="flow"></div>
+  <div class="across"><b>Across every stage: AI agents.</b> <span><a href="#guardrails">Agent guardrails</a> limit what coding agents can read, run and change, wherever they work.</span></div>
+</div></section>
+
+<div id="sections"></div>
+
+<section class="band" id="demo"><div class="wrap sec" style="--sc:#e2384a">
+  <div>
+    <span class="eyebrow">Proof it works</span>
+    <h2>Live demo</h2>
+    <p class="lead">A small order-lookup app that passes every check on <code>main</code>, and an open pull request that adds the mistakes AI assistants and busy people really make. Each check fails on the exact change that caused it. The pull request is never merged.</p>
+    <a class="cta" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1">See the pull request and its failing checks →</a>
+  </div>
+  <div>
+    <table class="demo"><thead><tr><th>Check</th><th>What the pull request adds</th><th>On <code>main</code></th><th>On the PR</th></tr></thead><tbody id="demoRows"></tbody></table>
+    <p class="note">Every bug in the pull request is marked <code>DEMO BUG</code> in the diff, and each failed check writes what it found to the run summary. The code is in <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/tree/main/demo"><code>demo/</code></a> and the workflow in <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/blob/main/.github/workflows/demo.yml"><code>demo.yml</code></a>.</p>
+  </div>
+</div></section>
+
+<div id="sections2"></div>
+
+<section class="band alt" id="order"><div class="wrap">
+  <span class="eyebrow">Where to begin</span>
+  <h2>Adopt it in this order</h2>
+  <p class="lead">Each step is useful on its own and needs little from the next. The first two need almost no setup.</p>
+  <ol class="order" id="orderList"></ol>
+</div></section>
+
+<footer class="band" id="get"><div class="wrap">
+  <h2>Get the files</h2>
+  <div class="dl">
+    <a class="p" href="https://github.com/miorfaridhal/devsecops-ai-stack-2027">GitHub repository</a>
+    <a href="index.html">The stack</a>
+    <a href="poster.html">Poster</a>
+    <a href="https://github.com/miorfaridhal/devsecops-ai-stack-2027/blob/main/SECURITY.md">Report a security problem</a>
+  </div>
+  <p>Everything here is a starting point, not a drop-in: read each file, change the placeholders (<code>your-org</code>, registries, URLs) and run new policies in audit mode first. Pins were last checked in December 2026. Tool names are trademarks of their owners.</p>
+</div></footer>
+
+<script>
+const G='https://github.com/miorfaridhal/devsecops-ai-stack-2027/', T=G+'tree/main/', B=G+'blob/main/';
+const SEC=[
+ {id:'pipelines',c:'#2463eb',kick:'GitHub Actions',h:'Sample pipelines',lead:'Five standalone workflows built on the open-source picks. Copy the ones you need into <code>.github/workflows/</code>.',all:T+'pipeline',cards:[
+  ['Code scan','01-code-scan.yml','Leaked secrets (TruffleHog), insecure code (Semgrep), vulnerable dependencies (OSV-Scanner) and risky infrastructure config (Checkov).','Every pull request','Nothing',B+'pipeline/01-code-scan.yml'],
+  ['Container build and sign','02-container-build-sign.yml','Builds the image, blocks high and critical vulnerabilities (Grype), creates an SBOM (Syft) and signs build provenance with no stored keys.','Push to main, tags','A Dockerfile',B+'pipeline/02-container-build-sign.yml'],
+  ['AI red-team','03-ai-redteam.yml','Attacks your LLM app with prompt injection, jailbreaks, data-leak and tool-misuse tests (promptfoo).','PRs, weekly','A test URL and an API key',B+'pipeline/03-ai-redteam.yml'],
+  ['DAST','04-dast.yml','A baseline scan of your running staging site (OWASP ZAP).','Nightly','A staging URL',B+'pipeline/04-dast.yml'],
+  ['Repo hardening','05-repo-hardening.yml','Audits your workflow files (zizmor) and scores your repo\'s security practices (OpenSSF Scorecard).','Push, weekly','Nothing',B+'pipeline/05-repo-hardening.yml']],
+  note:'Built the same way: no permissions by default, every action pinned to a commit SHA and every image to a digest, runner traffic watched by Harden-Runner, and checked by zizmor and actionlint. <a href="'+T+'pipeline">How to use them →</a>'},
+ {id:'guardrails',c:'#ff6a13',kick:'AI agents and developers',h:'Guardrails',lead:'Limits on what AI coding agents can do, checks on the developer\'s machine, and attack tests for your AI features.',all:T+'guardrails',cards:[
+  ['Agent rules','AGENTS.md','Security rules in plain words for every AI coding agent: secrets, dependencies, CI settings and content to treat as data, not instructions.','Copilot, Cursor, Codex, Claude Code','Copy to repo root',B+'guardrails/ai-agents/AGENTS.md'],
+  ['Agent permissions','.claude/settings.json','Denies reading secrets, downloads, sudo, publishing and force-pushes; asks before pushes, installs and infra changes.','Claude Code','Edit the allow list',B+'guardrails/ai-agents/.claude/settings.json'],
+  ['Pre-action hook','guard.sh','Checks every shell command and file edit before it runs. Blocks risky commands and secrets in files. Tested on 28 cases.','Claude Code','bash and jq',B+'guardrails/ai-agents/.claude/hooks/guard.sh'],
+  ['MCP allowlist','.mcp.json','One approved MCP server: GitHub, read-only, three toolsets, image pinned by digest.','Claude Code','A read-only token',B+'guardrails/ai-agents/.mcp.json'],
+  ['Pre-commit checks','.pre-commit-config.yaml','gitleaks, Semgrep, Checkov and zizmor on every commit, before code leaves the laptop.','Developer machines','pre-commit',B+'guardrails/pre-commit/.pre-commit-config.yaml'],
+  ['Red-team config','promptfooconfig.yaml','17 attack types and 5 strategies against your LLM app, mapped to the OWASP LLM and Agentic Top 10.','Pipeline 03','Your app\'s URL',B+'guardrails/ai-redteam/promptfooconfig.yaml']],
+  note:'Why several layers: instructions can be talked around, so permissions, a hook and human review back them up. <a href="'+T+'guardrails/ai-agents">Read the agent guardrails →</a>'},
+ {id:'policies',c:'#0f9f8f',kick:'Policy as code',h:'Policies',lead:'Infrastructure and runtime rules a machine enforces, with tests that prove them.',all:T+'guardrails/policies',cards:[
+  ['Images pinned by digest','require-image-digest.yaml','Rejects images that could change under a moved tag.','Kyverno 1.20','Audit mode first',B+'guardrails/policies/kubernetes/require-image-digest.yaml'],
+  ['Approved registries','restrict-image-registries.yaml','Images only from registries you trust.','Kyverno 1.20','Your registry list',B+'guardrails/policies/kubernetes/restrict-image-registries.yaml'],
+  ['Hardened pods','harden-pods.yaml','No root, no privileged containers, no host access, read-only filesystem, no auto-mounted API token.','Kyverno 1.20','Audit mode first',B+'guardrails/policies/kubernetes/harden-pods.yaml'],
+  ['Verified build provenance','verify-image-provenance.yaml','Only images signed by your own GitHub workflows (pipeline 02) may run.','Kyverno 1.20','Your GitHub org',B+'guardrails/policies/kubernetes/verify-image-provenance.yaml'],
+  ['Terraform plan checks','terraform.rego','Blocks open SSH and RDP, public buckets and databases, admin IAM policies and open ML notebooks; warns on missing owner tags.','Conftest / OPA','A plan in JSON',B+'guardrails/policies/terraform/terraform.rego']],
+  note:'Tested: 19 Kyverno tests and 18 OPA unit tests pass. Written for Kyverno 1.20, which no longer runs the older <code>ClusterPolicy</code> format most examples still use. <a href="'+T+'guardrails/policies">Policy guide →</a>'}];
+const SEC2=[
+ {id:'runbooks',c:'#d4377a',kick:'When something goes wrong',h:'Incident runbooks',lead:'What to do on the day, written so someone who has never handled the incident can follow it under pressure.',all:T+'runbooks',cards:[
+  ['Compromised CI action','compromised-ci-action.md','A GitHub Action you use was hijacked or its tags were moved, as with trivy-action in March 2026.','SEV-2 by default','First step: block it org-wide',B+'runbooks/compromised-ci-action.md'],
+  ['Malicious package','malicious-package.md','A dependency was poisoned, or a self-spreading worm hit npm or PyPI.','SEV-2 by default','First step: stop installs',B+'runbooks/malicious-package.md'],
+  ['Leaked token','leaked-token.md','A token, key or password was exposed by a person, a tool or an AI agent.','SEV-2 by default','First step: revoke, then look',B+'runbooks/leaked-token.md'],
+  ['AI agent incident','ai-agent-incident.md','An agent followed injected instructions, misused a tool, or an MCP server turned malicious.','SEV-2 by default','First step: stop the agent',B+'runbooks/ai-agent-incident.md']],
+  note:'Every runbook has the same shape: signals, the first 30 minutes, scope, recovery, evidence to keep, and the controls that stop it next time. Shared roles, severity levels and reporting deadlines (including the EU CRA\'s 24-hour early warning) are in the <a href="'+T+'runbooks">runbooks guide →</a>'},
+ {id:'repo',c:'#5b6ef0',kick:'Practising what it preaches',h:'This repo\'s own security',lead:'The repo runs the same guardrails it recommends.',all:G,cards:[
+  ['Security policy','SECURITY.md','How to report a problem privately, what\'s in scope and how fast you\'ll hear back.','GitHub','',B+'SECURITY.md'],
+  ['Code owners','CODEOWNERS','Changes to CI, samples, guardrails and agent settings need the owner\'s review.','GitHub','',B+'.github/CODEOWNERS'],
+  ['Renovate','renovate.json','Keeps every pin current, including image digests, and waits 7 days before taking a new release.','Renovate app','',B+'renovate.json'],
+  ['Security workflow','security.yml','TruffleHog, zizmor on every workflow and sample, and OpenSSF Scorecard on every push.','GitHub Actions','',B+'.github/workflows/security.yml']]}];
+const FLOW=[
+ ['Laptop','Before the commit','#2463eb',[['Pre-commit checks',B+'guardrails/pre-commit/.pre-commit-config.yaml'],['Agent guardrails','#guardrails']]],
+ ['Pull request','Before the merge','#3a8dde',[['01 Code scan',B+'pipeline/01-code-scan.yml'],['03 AI red-team',B+'pipeline/03-ai-redteam.yml'],['05 Repo hardening',B+'pipeline/05-repo-hardening.yml'],['Live demo','#demo']]],
+ ['Build','Before release','#0f9f8f',[['02 Build and sign',B+'pipeline/02-container-build-sign.yml'],['Terraform checks',B+'guardrails/policies/terraform/terraform.rego']]],
+ ['Deploy','Before it runs','#8bb83f',[['Kubernetes policies','#policies'],['04 DAST on staging',B+'pipeline/04-dast.yml']]],
+ ['Run','When it goes wrong','#d4377a',[['Incident runbooks','#runbooks']]]];
+const DEMO=[
+ ['Code','Semgrep','SQL and a shell command built from user input, unsafe YAML loading, the Flask debugger on'],
+ ['Dependencies','OSV-Scanner','Old PyYAML, requests and Jinja2 with published vulnerabilities'],
+ ['Infrastructure','Checkov','A <code>:latest</code> image, root user, no health check, a privileged pod on the host network'],
+ ['Kubernetes','Kyverno','An unapproved registry with no digest, privileged container, host network, API token']];
+const ORDER=[
+ ['Pre-commit and pipeline 01','Catch secrets, insecure code and vulnerable packages before they merge. No setup beyond copying two files.'],
+ ['Pipeline 05 and pinned actions','Pin every action, turn on GitHub\'s SHA-pinning policy and let Renovate keep pins current with a 7-day wait.'],
+ ['Agent guardrails','Give coding agents rules, permissions and a hook before they get more access.'],
+ ['Pipeline 02','Sign what you build and keep an SBOM, so you can prove what shipped and find a bad package in minutes.'],
+ ['Policies in audit mode','Apply the Kyverno and Terraform policies, read the reports for a few weeks, then enforce.'],
+ ['Pipelines 03, 04 and the runbooks','Red-team your AI features, scan staging, and rehearse one runbook a quarter.']];
+const esc=s=>s;
+document.getElementById('jump').innerHTML=[...SEC,{id:'demo',c:'#e2384a',h:'Live demo'},...SEC2].map(s=>`<a href="#${s.id}" style="--c:${s.c}"><i></i>${s.h}</a>`).join('');
+document.getElementById('flow').innerHTML=FLOW.map(([h,s,c,items])=>`<div class="stage" style="--c:${c}"><h3>${h}</h3><small>${s}</small><ul>${items.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('')}</ul></div>`).join('');
+const sec=(s,i)=>`<section class="band${i%2?' alt':''}" id="${s.id}"><div class="wrap sec" style="--sc:${s.c}"><div><span class="eyebrow">${s.kick}</span><h2>${s.h}</h2><p class="lead">${s.lead}</p><a class="go" href="${s.all}">Open on GitHub →</a></div><div><div class="cards">${s.cards.map(([t,f,d,where,need,u])=>`<article class="card"><h4>${t}<code>${f}</code></h4><p>${d}</p><div class="meta"><span>${where}</span>${need?`<span class="need">${need}</span>`:''}</div><a class="go" href="${u}">View file →</a></article>`).join('')}</div>${s.note?`<p class="note">${s.note}</p>`:''}</div></div></section>`;
+document.getElementById('sections').innerHTML=SEC.map((s,i)=>sec(s,i)).join('');
+document.getElementById('sections2').innerHTML=SEC2.map((s,i)=>sec(s,i+1)).join('');
+document.getElementById('demoRows').innerHTML=DEMO.map(([k,t,d])=>`<tr><td>${k}<br><small style="font-weight:500;color:var(--mute)">${t}</small></td><td>${d}</td><td><span class="res ok">✓ passes</span></td><td><span class="res no">✕ fails</span></td></tr>`).join('');
+document.getElementById('orderList').innerHTML=ORDER.map(([h,p])=>`<li><h4>${h}</h4><p>${p}</p></li>`).join('');
+</script>
+</body>
+</html>

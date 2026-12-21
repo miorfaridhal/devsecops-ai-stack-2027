@@ -2,7 +2,7 @@
 
 [![security](https://github.com/miorfaridhal/devsecops-ai-stack-2027/actions/workflows/security.yml/badge.svg)](https://github.com/miorfaridhal/devsecops-ai-stack-2027/actions/workflows/security.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/miorfaridhal/devsecops-ai-stack-2027/badge)](https://scorecard.dev/viewer/?uri=github.com/miorfaridhal/devsecops-ai-stack-2027)
 
-**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipelines](pipeline/)** · **[Guardrails](guardrails/)** · **[Runbooks](runbooks/)** · **[Live demo PR](https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1)**
+**[Live site](https://miorfaridhal.github.io/devsecops-ai-stack-2027/)** · **[Threat watch](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#watch)** · **[Appendix](https://miorfaridhal.github.io/devsecops-ai-stack-2027/appendix.html)** · **[Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html)** · **[Video](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html?mode=video)** · **[Sample pipelines](pipeline/)** · **[Guardrails](guardrails/)** · **[Runbooks](runbooks/)** · **[Live demo PR](https://github.com/miorfaridhal/devsecops-ai-stack-2027/pull/1)**
 
 AI now writes, reviews and fixes a large share of our code, and attackers use it too. This repo is my proposal for a DevSecOps stack that holds up in 2027. It has seven security layers, the tools I'd pick for each, a named owner and a pass/fail check for every control, and the attacks each layer is there to stop. It's vendor-neutral, and every layer has an open-source option, so a small team can run all of it.
 
@@ -38,6 +38,7 @@ On the site, each step comes with the reason behind it and what it looks like in
 | [Scoring](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#method) | How 64 tools were scored, plus a December 2026 review of what changed and why |
 | [AI risks](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#threats) | 14 AI-era risks mapped to OWASP, with the control that handles each |
 | [Roadmap](https://miorfaridhal.github.io/devsecops-ai-stack-2027/#roadmap) | A 2027 plan in four quarters |
+| [Appendix](https://miorfaridhal.github.io/devsecops-ai-stack-2027/appendix.html) | One page that maps everything you can copy and run (pipelines, guardrails, policies, the live demo, runbooks) to where it runs, and the order to adopt it |
 | [Poster](https://miorfaridhal.github.io/devsecops-ai-stack-2027/poster.html) | One-page summary; add `?mode=video` for a 27-second animated version |
 | [Sample pipelines](pipeline/) | Five ready-to-use GitHub Actions workflows (code scan, container build and sign, AI red-team, DAST, repo hardening) built on the open-source picks, with every action and image pinned. Copy the ones you need |
 | [Guardrails](guardrails/) | Ready-to-copy guardrails: rules, permissions, a pre-action hook and an MCP allowlist for AI coding agents; pre-commit checks for developers; Kyverno and OPA policies for Kubernetes and Terraform; and a promptfoo red-team config for your LLM app |
