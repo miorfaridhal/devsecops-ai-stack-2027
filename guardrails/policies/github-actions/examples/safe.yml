@@ -1,0 +1,29 @@
+# The same jobs, done safely, for the policy tests.
+name: triage
+on:
+  pull_request:
+  issue_comment:
+    types: [created]
+permissions: {}
+jobs:
+  test-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: npm ci && npm test
+  ai-triage:
+    if: github.event_name == 'issue_comment' && contains(fromJSON('["OWNER","MEMBER"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - run: echo "New comment from $AUTHOR"
+        env:
+          AUTHOR: ${{ github.event.comment.user.login }}
+      - uses: anthropics/claude-code-action@0000000000000000000000000000000000000000

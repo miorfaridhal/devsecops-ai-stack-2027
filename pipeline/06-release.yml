@@ -1,0 +1,129 @@
+# Sample 6: a release that a person approves
+#
+# Why this exists
+#   In December 2026 an attacker took over a project's CI bot account and used the project's own
+#   release pipeline to publish a backdoored version to PyPI. The pipeline worked exactly as built.
+#   Nothing in it asked whether a person meant to release. This one does.
+#
+# What it does
+#   1. Starts only when someone on your release list pushes a version tag that is on main
+#   2. Builds the package with no secrets and no publishing rights
+#   3. Signs build provenance, so anyone can check the files came from this workflow
+#   4. Waits for a person to approve the release in the "release" environment, then publishes with
+#      PyPI trusted publishing (short-lived OIDC token, no stored API token to steal)
+#
+# How to set it up (all in GitHub and PyPI settings, about ten minutes)
+#   - Settings > Environments > New environment "release":
+#       Required reviewers: one or two people. Tick "Prevent self-review".
+#       Deployment branches and tags: selected tags only, pattern v*
+#   - Settings > Secrets and variables > Actions > Variables: RELEASE_MANAGERS = the GitHub logins
+#     allowed to start a release, comma separated (for example: alice,bob). No bot accounts.
+#   - Settings > Rules > Rulesets: a tag ruleset for v* that only lets release managers create tags,
+#     and blocks updates and deletes, so a version tag can't be moved after the fact.
+#   - PyPI > your project > Publishing > add a trusted publisher: this repo, workflow 06-release.yml
+#     (or whatever you name it), environment "release". Delete any old API tokens.
+#   - Copy this file to .github/workflows/release.yml (and use that name on PyPI).
+#
+# Publishing to npm instead? Keep jobs 1 to 3, and in the publish job use actions/setup-node with
+# registry-url, then "npm publish --provenance --access public" with npm trusted publishing set up
+# for this workflow and environment.
+#
+# Every action is pinned to a full commit SHA. Pins last checked: December 2026.
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Is this a real release?
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Started by a release manager, from a tag on main
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          RELEASE_MANAGERS: ${{ vars.RELEASE_MANAGERS }}
+        run: |
+          if [ -z "$RELEASE_MANAGERS" ]; then
+            echo "::error title=No release managers::Set the RELEASE_MANAGERS variable before releasing."; exit 1
+          fi
+          for who in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            case "$who" in *"[bot]") echo "::error title=Bot release::$who is a bot. Releases are started by people."; exit 1;; esac
+            if ! printf '%s\n' "$RELEASE_MANAGERS" | tr ',' '\n' | tr -d ' ' | grep -Fxq -- "$who"; then
+              echo "::error title=Not a release manager::$who isn't on RELEASE_MANAGERS."; exit 1
+            fi
+          done
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error title=Tag not on main::This tag points at a commit that isn't on main."; exit 1
+          fi
+          echo "Release ${GITHUB_REF_NAME} started by ${ACTOR} from a commit on main."
+
+  build:
+    name: Build (no secrets, no publishing rights)
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write          # sign provenance with GitHub's keyless signing
+      attestations: write
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the package
+        run: |
+          python -m pip install --upgrade build==1.3.0
+          python -m build
+          ls -l dist
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: dist/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish (after a person approves)
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: release            # required reviewers pause the job here until someone approves
+      url: https://pypi.org/project/${{ github.event.repository.name }}/
+    permissions:
+      id-token: write          # PyPI trusted publishing; this is the only job that can publish
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

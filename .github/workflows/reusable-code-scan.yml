@@ -1,6 +1,6 @@
 # Reusable version of pipeline/01-code-scan.yml.
 # Secrets in git history (TruffleHog), insecure code (Semgrep), vulnerable dependencies
-# (OSV-Scanner) and risky infrastructure config (Checkov). See pipeline/README.md for how to call it.
+# (OSV-Scanner, plus a check against CISA's known exploited list) and risky infrastructure config (Checkov). See pipeline/README.md for how to call it.
 
 name: reusable-code-scan
 
@@ -17,6 +17,10 @@ on:
         default: p/default
       upload-sarif:
         description: Send Semgrep and OSV-Scanner results to the Security tab. Needs security-events write, and GitHub Code Security on private repos.
+        type: boolean
+        default: true
+      kev-gate:
+        description: Fail if any vulnerable dependency is on CISA's list of flaws being exploited right now (KEV).
         type: boolean
         default: true
 
@@ -93,6 +97,37 @@ jobs:
         with:
           sarif_file: osv.sarif
           category: osv-scanner
+      - name: Known exploited check (CISA KEV, fails if any finding is being exploited right now)
+        if: ${{ !cancelled() && inputs.kev-gate && hashFiles('osv.sarif') != '' }}
+        env:
+          REPORT: osv.sarif
+        run: |
+          # CISA's list of flaws attackers are using right now. GitHub mirror as a fallback.
+          if ! curl -fsSL --retry 3 -o kev.json https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json &&
+             ! curl -fsSL --retry 3 -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json; then
+            echo "::warning title=KEV check skipped::Couldn't download CISA's known exploited list, so this run wasn't checked against it."
+            exit 0
+          fi
+          grep -ohE 'CVE-[0-9]{4}-[0-9]{4,}' "$REPORT" | sort -u > found.txt || true
+          jq -r --rawfile ids found.txt '
+            ($ids | split("\n") | map(select(length > 0) | {(.): true}) | add // {}) as $found
+            | .vulnerabilities[] | select($found[.cveID])
+            | [.cveID, "\(.vendorProject) \(.product)", .dateAdded, .knownRansomwareCampaignUse] | @tsv' kev.json > kev-hits.tsv
+          if [ ! -s kev-hits.tsv ]; then
+            echo "None of the findings are on CISA's known exploited list (catalog $(jq -r .catalogVersion kev.json))."
+            exit 0
+          fi
+          {
+            echo "### Being exploited right now (CISA KEV)"
+            echo
+            echo "| CVE | Product in the KEV entry | Added to KEV | Used in ransomware |"
+            echo "|---|---|---|---|"
+            awk -F'\t' '{ print "| " $1 " | " $2 " | " $3 " | " $4 " |" }' kev-hits.tsv
+          } >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r cve product _ _; do
+            echo "::error title=Known exploited vulnerability::$cve ($product) is being exploited right now. Fix or mitigate it before you merge."
+          done < kev-hits.tsv
+          exit 1
 
   iac:
     runs-on: ubuntu-latest

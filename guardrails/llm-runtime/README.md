@@ -11,6 +11,8 @@ There are two versions. Pick one, not both:
 
 Both come with a test file that runs with no API key and no network, so you can check they still work after you change them.
 
+If your agent uses tools, add the third piece, [`nemo-guardrails/tool-results/`](nemo-guardrails/tool-results/), whichever of the two you pick. It's explained [below](#checking-what-tools-hand-back).
+
 ## What they catch
 
 | Risk | OWASP LLM Top 10 (2025) | NeMo config | LLM Guard wrapper |
@@ -56,6 +58,33 @@ python test_guard.py
 
 Then wrap your model call with `Guard().check_prompt()` and `check_answer()`, as shown at the top of `guard.py`. Change the `CANARY` value and put it in your system prompt. The first run downloads a few models from Hugging Face.
 
+## Checking what tools hand back
+
+Users aren't the only way text reaches your model. An agent that searches logs, reads tickets or fetches web pages passes along whatever it finds, and anyone who can write into that data can leave instructions in it. A User-Agent header is enough. Late-2026 reports describe exactly this in MCP servers that query audit logs and API gateway data.
+
+[`tool-results/config.yml`](nemo-guardrails/tool-results/config.yml) checks each tool's result before the model reads it, and stops:
+
+- text that talks to the model instead of describing data ("ignore previous instructions", "you are now", "do not tell the user")
+- fake chat turns (`<|im_start|>system`, `[INST]` and similar)
+- invisible Unicode tag characters, a common way to hide instructions from people
+- Markdown images pointing at a URL with a query string, a common way to leak data
+- secrets that ended up in logs or tickets
+
+It runs on NeMo's IORails engine, which is the default when you use `Guardrails()`:
+
+```python
+from nemoguardrails import RailsConfig
+from nemoguardrails.guardrails.guardrails import Guardrails
+from nemoguardrails.rails.llm.options import RailStatus, RailType
+
+rails = Guardrails(RailsConfig.from_path("nemo-guardrails/tool-results"))
+result = rails.check(messages, rail_types=[RailType.TOOL_RESULT])   # messages include the tool call and its result
+if result.status == RailStatus.BLOCKED:
+    ...   # don't pass the result on; log it and tell the user the tool returned something unsafe
+```
+
+The rails are set per tool, so list every tool that returns text an outsider could have written, by the names your agent uses. Patterns won't catch a well-disguised instruction, so pair this with the things that cap the damage: read-only credentials for tools that read outside data, and a person approving any change an agent proposes after it has read that data.
+
 ## Things I'd keep in mind
 
 - **A guardrail is not a permission system.** If the model can call tools, limit what those tools can do and whose data they can reach. A clever enough prompt will eventually get past a filter, so the damage has to be capped somewhere else too.
@@ -66,7 +95,7 @@ Then wrap your model call with `Guard().check_prompt()` and `check_answer()`, as
 
 ## What I tested, and what I couldn't
 
-I tested both with the versions pinned in each `requirements.txt` and a fake model standing in for the real one. The NeMo test covers all seven rails (9 cases). The LLM Guard test covers the pattern scanners (6 cases). The LLM Guard scanners that need a model (prompt injection, personal data, malicious URLs, token limit) download from Hugging Face or OpenAI on first run, which I couldn't reach from where I built this, so I checked their settings against the LLM Guard 0.3.16 source but didn't run them.
+I tested both with the versions pinned in each `requirements.txt` and a fake model standing in for the real one. The NeMo test covers all seven rails (9 cases), and the tool-result test covers each kind of poisoned result plus clean ones (9 cases). The LLM Guard test covers the pattern scanners (6 cases). The LLM Guard scanners that need a model (prompt injection, personal data, malicious URLs, token limit) download from Hugging Face or OpenAI on first run, which I couldn't reach from where I built this, so I checked their settings against the LLM Guard 0.3.16 source but didn't run them.
 
 A few quirks I noticed:
 

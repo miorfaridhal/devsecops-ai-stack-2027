@@ -1,0 +1,24 @@
+# A deliberately risky workflow, for the policy tests. Don't copy this.
+name: triage
+on:
+  pull_request_target:
+  issue_comment:
+    types: [created]
+jobs:
+  test-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: npm ci && npm test
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+  ai-triage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - run: 'echo "New comment: ${{ github.event.comment.body }}"'
+      - uses: anthropics/claude-code-action@0000000000000000000000000000000000000000

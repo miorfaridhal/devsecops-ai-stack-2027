@@ -2,7 +2,8 @@
 #
 # What it does
 #   1. Builds your image from ./Dockerfile and pushes it to GitHub Container Registry (ghcr.io)
-#   2. Scans the pushed image and stops on high or critical vulnerabilities (Grype)
+#   2. Scans the pushed image and stops on high or critical vulnerabilities (Grype), and on any
+#      vulnerability CISA lists as being exploited right now (KEV), whatever its severity
 #   3. Creates a CycloneDX SBOM, the image's parts list (Syft)
 #   4. Signs SLSA build provenance and the SBOM with GitHub's keyless signing (OIDC, no stored keys)
 #
@@ -69,8 +70,43 @@ jobs:
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          docker run --rm anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 \
-            "${IMAGE}@${DIGEST}" --fail-on high
+          mkdir -p reports && chmod 777 reports   # the container may run as a different user
+          code=0
+          docker run --rm -v "$PWD/reports:/reports" anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77 \
+            "${IMAGE}@${DIGEST}" --fail-on high -o table -o json=/reports/grype.json || code=$?
+          jq '.matches' reports/grype.json > reports/grype-matches.json || true
+          exit "$code"
+      - name: Known exploited check (CISA KEV, fails if any finding is being exploited right now)
+        if: ${{ !cancelled() && hashFiles('reports/grype-matches.json') != '' }}
+        env:
+          REPORT: reports/grype-matches.json
+        run: |
+          # CISA's list of flaws attackers are using right now. GitHub mirror as a fallback.
+          if ! curl -fsSL --retry 3 -o kev.json https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json &&
+             ! curl -fsSL --retry 3 -o kev.json https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json; then
+            echo "::warning title=KEV check skipped::Couldn't download CISA's known exploited list, so this run wasn't checked against it."
+            exit 0
+          fi
+          grep -ohE 'CVE-[0-9]{4}-[0-9]{4,}' "$REPORT" | sort -u > found.txt || true
+          jq -r --rawfile ids found.txt '
+            ($ids | split("\n") | map(select(length > 0) | {(.): true}) | add // {}) as $found
+            | .vulnerabilities[] | select($found[.cveID])
+            | [.cveID, "\(.vendorProject) \(.product)", .dateAdded, .knownRansomwareCampaignUse] | @tsv' kev.json > kev-hits.tsv
+          if [ ! -s kev-hits.tsv ]; then
+            echo "None of the findings are on CISA's known exploited list (catalog $(jq -r .catalogVersion kev.json))."
+            exit 0
+          fi
+          {
+            echo "### Being exploited right now (CISA KEV)"
+            echo
+            echo "| CVE | Product in the KEV entry | Added to KEV | Used in ransomware |"
+            echo "|---|---|---|---|"
+            awk -F'\t' '{ print "| " $1 " | " $2 " | " $3 " | " $4 " |" }' kev-hits.tsv
+          } >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r cve product _ _; do
+            echo "::error title=Known exploited vulnerability::$cve ($product) is being exploited right now. Fix or mitigate it before you merge."
+          done < kev-hits.tsv
+          exit 1
 
       - name: SBOM (Syft, CycloneDX)
         env:

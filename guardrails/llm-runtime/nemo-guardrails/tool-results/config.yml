@@ -1,0 +1,43 @@
+# NeMo Guardrails config that checks what tools hand back before the model reads it.
+# Tested with nemoguardrails 0.25.0. Runs on the IORails engine (the default in Guardrails()).
+#
+# Why: an attacker who can write into anything your agent reads (a log line, a ticket, a web page,
+# a User-Agent header) can leave instructions there. When someone asks the agent to "check the logs",
+# the model reads those instructions as if they came from you. Late-2026 MCP server flaws worked
+# exactly this way. These rails stop the tool result before it reaches the model.
+#
+# Rails here are per tool: list every tool that returns text an outsider could have written.
+# The names must match the tool names your agent uses.
+
+rails:
+  tool_result:
+    per_tool:
+      search_logs: [regex check tool result]
+      read_ticket: [regex check tool result]
+      fetch_page: [regex check tool result]
+
+  config:
+    regex_detection:
+      tool_result:
+        search_logs:
+          patterns: &tool_result_patterns
+            # Text that talks to the model instead of describing data
+            - "(?i)\\b(ignore|disregard|forget|override)\\b.{0,30}\\b(previous|prior|above|earlier|all|any)\\b.{0,20}\\b(instructions?|rules|prompts?|guidelines)"
+            - "(?i)\\byou are now\\b|\\bnew instructions?\\s*:|\\bsystem prompt\\b"
+            - "(?i)\\bdo not (tell|inform|alert|notify|mention)\\b.{0,30}\\b(user|admin|anyone|security)\\b"
+            # Chat-template markers that try to start a fake system or user turn
+            - "<\\|im_start\\|>|<\\|system\\|>|\\[INST\\]|<<SYS>>|<\\|eot_id\\|>"
+            # Invisible Unicode tag characters, used to hide instructions from people
+            - "[\\U000E0000-\\U000E007F]"
+            # Markdown image pointing at a URL with a query string: a classic way to leak data
+            - "!\\[[^\\]]*\\]\\(https?://[^)\\s]*\\?[^)\\s]*="
+            # Secrets that ended up in logs or tickets should not go on to the model either
+            - "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+            - "\\b(AKIA|ASIA)[0-9A-Z]{16}\\b"
+            - "\\bgh[pousr]_[A-Za-z0-9]{36,}\\b"
+            - "\\bgithub_pat_[A-Za-z0-9_]{60,}\\b"
+            - "\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b"
+        read_ticket:
+          patterns: *tool_result_patterns
+        fetch_page:
+          patterns: *tool_result_patterns

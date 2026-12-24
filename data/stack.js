@@ -570,6 +570,26 @@
         { name: "One short-lived token per job", owner: "Cloud platform", check: "No long-lived cloud keys in CI; each job gets its own narrowly scoped OIDC role", evidence: "IAM report showing zero static CI keys", ctl: ["SSDF PS.1.1", "ISO 27001 A.5.17"] }],
       kpi: "Unpinned action references and static CI keys (target: zero)" },
 
+    { id: "relpipe", when: "2026", layer: "supply", name: "Release pipelines turned against you",
+      what: "An attacker who takes over a CI bot or maintainer account doesn't need to break anything. They run your own release pipeline, and it publishes their code under your name, exactly as it was built to.",
+      seen: "On 22 December 2026 a backdoored pymilvus 3.0.6 reached PyPI through the project's official GitHub Actions release pipeline, after its CI bot account was taken over. It stole credentials as soon as it was imported, and PyPI removed it within about 35 minutes.",
+      src: [["Strix write-up", "https://www.strix.ai/blog/pymilvus-pypi-supply-chain-attack"], ["PyPI release history", "https://pypi.org/project/pymilvus/#history"]],
+      gov: [
+        { name: "Only named people start releases", owner: "Release engineering", check: "Release workflows check the person who pushed the tag against a short list of release managers, and refuse bots and CI accounts (pipeline 06)", evidence: "Release run logs and the release-manager list", ctl: ["SSDF PS.1.1", "ISO 27001 A.8.2"] },
+        { name: "Publish only after approval", owner: "Code owners", check: "Publishing runs in a protected environment with a required reviewer who isn't the person releasing; the registry trusts only that environment", evidence: "Deployment approvals and the registry's trusted-publisher settings", ctl: ["SSDF PS.1.1", "CRA Annex I.1(2)(f)"] },
+        { name: "Version tags locked", owner: "Release engineering", check: "A tag ruleset lets only release managers create v* tags and blocks moving or deleting them", evidence: "Ruleset export", ctl: ["SSDF PS.2.1", "ISO 27001 A.8.32"] }],
+      kpi: "Releases published without a recorded approval (target: zero)" },
+
+    { id: "forkpr", when: "2026", layer: "supply", name: "Pull requests from forks running in your CI",
+      what: "Some workflow triggers run with the target repo's secrets and a write token even when the pull request or comment comes from a stranger. Check out the stranger's code in one of those, and you run it with your keys.",
+      seen: "In December 2026 attackers opened pull requests from forks against at least 22 open-source repos, Gemini CLI among them, to run code in their CI without anything being merged. GitHub now blocks pull_request_target by default in affected public repos.",
+      src: [["Aviatrix threat research", "https://aviatrix.ai/threat-research-center/attackers-run-malicious-code-gemini-cli-unmerged-pull-requests-2026/"]],
+      gov: [
+        { name: "No fork code with your secrets", owner: "Platform team", check: "No workflow checks out a pull request's own code under pull_request_target or workflow_run (policy check on every workflow change)", evidence: "Conftest results in CI", ctl: ["SSDF PO.3.2", "CRA Annex I.1(2)(d)"] },
+        { name: "No secrets in jobs outsiders can start", owner: "Platform team", check: "Jobs triggered by issues, comments or fork events use no secrets beyond a read-only GITHUB_TOKEN; outside contributors need approval before their workflows run", evidence: "Policy results and the repo's Actions settings", ctl: ["SSDF PS.1.1", "ISO 27001 A.8.3"] },
+        { name: "AI bots on issues and PRs can't write", owner: "AI platform owner", check: "AI agents that read issues, comments or pull requests run read-only, or only for trusted authors", evidence: "Policy results and workflow permissions", ctl: ["ISO 42001 A.9.2", "OWASP ASI02"] }],
+      kpi: "Workflows that fail the policy check (target: zero)" },
+
     { id: "mcp", when: "2026", layer: "ai", name: "Poisoned MCP tools and rug pulls",
       what: "AI agents read a tool's description and act on it. A malicious MCP server can hide instructions there, or swap a harmless description for a harmful one after you approved it.",
       seen: "Through 2026 researchers found MCP packages with hidden instructions in their tool descriptions, and documented 'rug pulls' where a tool changes after approval.",
@@ -579,6 +599,16 @@
         { name: "Tool fingerprints and drift alerts", owner: "AI platform owner", check: "Each tool's name, description and schema is hashed at approval; any change blocks the tool until it is re-approved", evidence: "Drift alerts and re-approvals", ctl: ["ISO 42001 A.6.2.6", "SSDF PW.4.4"] },
         { name: "Log every tool call", owner: "Security operations", check: "The MCP gateway logs caller, tool, arguments and result for every call", evidence: "Gateway logs in the SIEM", ctl: ["ISO 42001 A.6.2.8", "CRA Annex I.1(2)(l)"] }],
       kpi: "Tools running outside the catalogue (target: zero)" },
+
+    { id: "datainj", when: "2026", layer: "ai", name: "Instructions hidden in the data agents read",
+      what: "Agents read logs, tickets, emails and web pages through tools you trust. Anyone who can write into that data, even through a User-Agent header, can leave instructions the model then follows.",
+      seen: "Researchers showed instructions planted in a database, a web page or a tool's reply steering agents through MCP servers. Late-2026 reports describe the same thing in MCP servers that query audit logs and API gateway data.",
+      src: [["Unit 42", "https://unit42.paloaltonetworks.com/model-context-protocol-attack-vectors/"], ["Snyk Labs", "https://labs.snyk.io/resources/prompt-injection-mcp/"], ["Trend Micro", "https://www.trendmicro.com/en_us/research/25/f/why-a-classic-mcp-server-vulnerability-can-undermine-your-entire-ai-agent.html"]],
+      gov: [
+        { name: "Check tool results before the model reads them", owner: "AI platform owner", check: "Every tool that returns text an outsider could write goes through a tool-result rail that stops instructions, hidden characters and secrets", evidence: "Rail config and blocked-result logs", ctl: ["OWASP LLM01", "ISO 42001 A.6.2.6"] },
+        { name: "Read-only tools for outside data", owner: "AI platform owner", check: "MCP servers that read logs, tickets or pages use read-only credentials, separate from any tool that can change things", evidence: "Credential scopes per MCP server", ctl: ["ISO 27001 A.8.2", "OWASP ASI02"] },
+        { name: "A person approves actions after outside text", owner: "Service owner", check: "If an agent read outside data in a session, any change it then proposes needs a person's approval", evidence: "Approval logs in the agent gateway", ctl: ["ISO 42001 A.9.3", "CRA Annex I.1(2)(f)"] }],
+      kpi: "Tool results stopped by the rail each week, and how many were real attacks" },
 
     { id: "inject", when: "2026", layer: "code", name: "Prompt injection that runs code through coding agents",
       what: "Coding agents read issues, pull requests, web pages and READMEs. Hidden instructions in that text can make an agent run commands, change its own settings or leak secrets.",
@@ -622,12 +652,13 @@
 
     { id: "speed", when: "2027", layer: "run", name: "Exploits before the patch",
       what: "AI helps attackers turn an advisory or a fix into a working exploit within hours. Monthly patch cycles no longer keep up.",
-      seen: "Mandiant's M-Trends 2026 estimates the mean time to exploit at about minus seven days: exploitation often starts before a patch exists. 2027 forecasts expect AI to shorten the window further. Figures vary between sources.",
-      src: [["Mandiant M-Trends 2026", "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026"], ["The Hacker News, 2027 predictions", "https://thehackernews.com/2026/12/when-attackers-move-at-machine-speed-7.html"]],
+      seen: "Mandiant's M-Trends 2026 estimates the mean time to exploit at about minus seven days: exploitation often starts before a patch exists. 2027 forecasts expect AI to shorten the window further. Figures vary between sources. CISA kept adding actively exploited flaws to its KEV list through December 2026, including one in ServiceNow's AI Platform.",
+      src: [["Mandiant M-Trends 2026", "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026"], ["The Hacker News, 2027 predictions", "https://thehackernews.com/2026/12/when-attackers-move-at-machine-speed-7.html"], ["CISA KEV alert, 22 Dec 2026", "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog"]],
       gov: [
         { name: "Fix deadlines by exploitability", owner: "Head of AppSec", check: "Known-exploited (CISA KEV), reachable issues on internet-facing systems fixed within 48 hours; the rest by EPSS band", evidence: "SLA report from the ASPM tool", ctl: ["SSDF RV.2.2", "ISO 27001 A.8.8", "CRA Annex I.2(2)"] },
         { name: "Virtual patch first", owner: "Security operations", check: "If a fix can't ship within 48 hours, a WAF or runtime rule goes in the same day", evidence: "Change record linking the rule to the CVE", ctl: ["SSDF RV.2.2", "CRA Annex I.1(2)(a)"] },
-        { name: "Daily exploit watch", owner: "Security operations", check: "KEV, vendor advisories and exploit feeds are matched against the asset list and SBOMs every day", evidence: "Daily match report", ctl: ["ISO 27001 A.5.7", "CRA Annex I.2(1)"] }],
+        { name: "Daily exploit watch", owner: "Security operations", check: "KEV, vendor advisories and exploit feeds are matched against the asset list and SBOMs every day", evidence: "Daily match report", ctl: ["ISO 27001 A.5.7", "CRA Annex I.2(1)"] },
+        { name: "Builds stop on known exploited flaws", owner: "AppSec", check: "Code and image scans fail when any finding is on CISA's KEV list, whatever its severity (pipelines 01 and 02)", evidence: "Pipeline run summaries", ctl: ["SSDF RV.1.1", "CRA Annex I.2(2)"] }],
       kpi: "Hours from KEV listing to a fix or virtual patch" },
 
     { id: "auto", when: "2027", layer: "run", name: "AI-run intrusions at machine speed",
