@@ -34,13 +34,13 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: miorfaridhal/devsecops-ai-stack-2027/.github/workflows/reusable-code-scan.yml@70387ab1c44585ab3fd7e5a8fbab62d068dcd254 # 2026-12-21
+    uses: miorfaridhal/devsecops-ai-stack-2027/.github/workflows/reusable-code-scan.yml@bd15561d3b06b0d8b50e1efa5a78c2f7b21d68a0 # 2026-12-24
 
   repo-hardening:
     permissions:
       contents: read
       security-events: write
-    uses: miorfaridhal/devsecops-ai-stack-2027/.github/workflows/reusable-repo-hardening.yml@70387ab1c44585ab3fd7e5a8fbab62d068dcd254 # 2026-12-21
+    uses: miorfaridhal/devsecops-ai-stack-2027/.github/workflows/reusable-repo-hardening.yml@bd15561d3b06b0d8b50e1efa5a78c2f7b21d68a0 # 2026-12-24
 ```
 
 | Workflow | Inputs (default) | Your calling job must give it | Secrets |
@@ -57,7 +57,7 @@ Passing inputs and a secret looks like this:
   redteam:
     permissions:
       contents: read
-    uses: miorfaridhal/devsecops-ai-stack-2027/.github/workflows/reusable-ai-redteam.yml@70387ab1c44585ab3fd7e5a8fbab62d068dcd254 # 2026-12-21
+    uses: miorfaridhal/devsecops-ai-stack-2027/.github/workflows/reusable-ai-redteam.yml@bd15561d3b06b0d8b50e1efa5a78c2f7b21d68a0 # 2026-12-24
     with:
       config: guardrails/promptfooconfig.yaml
       target-url: ${{ vars.TARGET_URL }}
